@@ -1,0 +1,95 @@
+{
+  "name": "pairview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A fast, paired RAW and JPEG photo viewer",
+  "author": {
+    "name": "Pairview",
+    "email": "pairview@localhost"
+  },
+  "homepage": "https://pairview.local",
+  "desktopName": "pairview",
+  "main": "./out/main/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "start:nix": "nix-build && ./result/bin/pairview",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/shared/photos.test.ts src/main/jpeg.test.ts",
+    "dist": "npm run build && electron-builder",
+    "dist:linux": "node scripts/use-platform-sharp.mjs linux x64 && npm run build && electron-builder --linux --x64",
+    "dist:linux:arm64": "node scripts/use-platform-sharp.mjs linux arm64 && npm run build && electron-builder --linux --arm64",
+    "dist:linux:nix": "nix-shell -p fpm rpm --run 'USE_SYSTEM_FPM=true npm run dist:linux'",
+    "dist:win": "node scripts/use-platform-sharp.mjs win32 x64 && npm run build && electron-builder --win --x64",
+    "dist:win:arm64": "node scripts/use-platform-sharp.mjs win32 arm64 && npm run build && electron-builder --win --arm64",
+    "dist:win:nix": "node scripts/use-platform-sharp.mjs win32 x64 && npm run build && electron-builder --win zip --x64",
+    "dist:mac": "node scripts/use-platform-sharp.mjs darwin x64 && npm run build && electron-builder --mac --x64 && node scripts/use-platform-sharp.mjs darwin arm64 && electron-builder --mac --arm64",
+    "dist:mac:zip": "node scripts/use-platform-sharp.mjs darwin x64 && npm run build && electron-builder --mac zip --x64 && node scripts/use-platform-sharp.mjs darwin arm64 && electron-builder --mac zip --arm64",
+    "nix": "nix-build"
+  },
+  "dependencies": {
+    "exiftool-vendored": "^39.5.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.1.4",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.8.0",
+    "electron-vite": "^5.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  },
+  "build": {
+    "appId": "app.pairview.desktop",
+    "productName": "Pairview",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "npmRebuild": false,
+    "files": [
+      "out/**/*",
+      "resources/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/sharp/**/*",
+      "node_modules/@img/**/*",
+      "node_modules/exiftool-vendored.exe/**/*",
+      "node_modules/exiftool-vendored.pl/**/*"
+    ],
+    "linux": {
+      "target": ["AppImage", "deb", "rpm"],
+      "category": "Graphics",
+      "icon": "resources/icon.png",
+      "description": "Browse paired RAW and JPEG photos",
+      "syncDesktopName": true
+    },
+    "mac": {
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.photography",
+      "icon": "resources/icon.png"
+    },
+    "win": {
+      "target": ["nsis", "zip"],
+      "icon": "resources/icon.png"
+    },
+    "deb": {
+      "depends": ["perl", "wl-clipboard"]
+    },
+    "rpm": {
+      "depends": ["perl", "wl-clipboard"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "warningsAsErrors": false
+    }
+  }
+}

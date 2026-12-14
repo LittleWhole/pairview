@@ -1,0 +1,150 @@
+import { app, BrowserWindow, ipcMain, Menu, protocol, shell } from 'electron'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { FolderResult, PhotoFormat } from '../shared/types'
+import { copyFilesToClipboard } from './clipboard'
+import { chooseFolder, clearRecentFolders, exportFiles, getRecentFolders, loadFolder, loadFolderMetadata, openDroppedPaths } from './library'
+import { closePreviewExtractor, registerPreviewProtocol } from './previews'
+import { getPhotoMetadata } from './metadata'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+let mainWindow: BrowserWindow | null = null
+let currentFolder: FolderResult | null = null
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'pairview',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true }
+  }
+])
+
+function createWindow(): void {
+  mainWindow = new BrowserWindow({
+    width: 1440,
+    height: 960,
+    minWidth: 840,
+    minHeight: 600,
+    backgroundColor: '#202024',
+    title: 'Pairview',
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+    trafficLightPosition: { x: 18, y: 18 },
+    webPreferences: {
+      preload: path.join(dirname, '../preload/index.mjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      webSecurity: true
+    }
+  })
+
+  if (process.env.ELECTRON_RENDERER_URL) {
+    void mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL)
+  } else {
+    void mainWindow.loadFile(path.join(dirname, '../renderer/index.html'))
+  }
+
+  mainWindow.on('closed', () => {
+    mainWindow = null
+  })
+}
+
+function validPaths(paths: unknown): string[] {
+  if (!Array.isArray(paths)) return []
+  return paths.filter((item): item is string => typeof item === 'string' && path.isAbsolute(item)).slice(0, 10000)
+}
+
+function sendCommand(command: string, photoId?: string): void {
+  mainWindow?.webContents.send('menu:command', command, photoId)
+}
+
+function registerIpc(): void {
+  ipcMain.handle('folder:open', async () => {
+    const result = await chooseFolder()
+    if (result) currentFolder = result
+    return result
+  })
+  ipcMain.handle('folder:load', async (_event, folderPath: string) => {
+    const result = await loadFolder(folderPath)
+    currentFolder = result
+    return result
+  })
+  ipcMain.handle('folder:metadata', (_event, folderPath: string) => loadFolderMetadata(folderPath))
+  ipcMain.handle('drop:open', async (_event, paths: string[]) => {
+    const result = await openDroppedPaths(validPaths(paths))
+    if (result) currentFolder = result.folder
+    return result
+  })
+  ipcMain.handle('photo:metadata', (_event, filePath: string) => {
+    if (!path.isAbsolute(filePath)) throw new Error('Invalid photo path')
+    return getPhotoMetadata(filePath)
+  })
+  ipcMain.handle('folders:recent', () => getRecentFolders())
+  ipcMain.handle('folders:clear', () => clearRecentFolders())
+  ipcMain.handle('files:copy', (_event, paths: string[]) => copyFilesToClipboard(validPaths(paths)))
+  ipcMain.handle('files:export', (_event, paths: string[]) => exportFiles(validPaths(paths)))
+  ipcMain.handle('files:reveal', (_event, filePath: string) => {
+    if (path.isAbsolute(filePath)) shell.showItemInFolder(filePath)
+  })
+
+  ipcMain.on('files:drag', (event, rawPaths: string[], format: PhotoFormat) => {
+    const files = validPaths(rawPaths)
+    if (!files.length) return
+    const item: Electron.Item = {
+      file: files[0],
+      icon: path.join(app.getAppPath(), 'resources/drag-icon.png')
+    }
+    if (files.length > 1) item.files = files
+    try {
+      event.sender.startDrag(item)
+      sendCommand('drag-complete', format)
+    } catch (error) {
+      console.error('Native drag failed:', error)
+      sendCommand('drag-failed', format)
+    }
+  })
+
+  ipcMain.on('photo:menu', (_event, photoId: string) => {
+    const photo = currentFolder?.photos.find(item => item.id === photoId)
+    if (!photo || !mainWindow) return
+    const template: Electron.MenuItemConstructorOptions[] = [
+      { label: 'Open preview', accelerator: 'Space', click: () => sendCommand('open-preview', photoId) },
+      { type: 'separator' },
+      { label: 'Copy JPEG', enabled: Boolean(photo.jpegPath), accelerator: 'CmdOrCtrl+C', click: () => sendCommand('copy-jpeg', photoId) },
+      { label: 'Copy RAW', enabled: Boolean(photo.rawPath), accelerator: 'CmdOrCtrl+Shift+C', click: () => sendCommand('copy-raw', photoId) },
+      { type: 'separator' },
+      { label: 'Export JPEG…', enabled: Boolean(photo.jpegPath), click: () => sendCommand('export-jpeg', photoId) },
+      { label: 'Export RAW…', enabled: Boolean(photo.rawPath), click: () => sendCommand('export-raw', photoId) },
+      { type: 'separator' },
+      { label: 'Show in file manager', click: () => sendCommand('reveal', photoId) }
+    ]
+    Menu.buildFromTemplate(template).popup({ window: mainWindow })
+  })
+}
+
+const hasLock = app.requestSingleInstanceLock()
+if (!hasLock) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow?.isMinimized()) mainWindow.restore()
+    mainWindow?.focus()
+  })
+
+  app.whenReady().then(() => {
+    registerPreviewProtocol()
+    registerIpc()
+    createWindow()
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  })
+}
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})
+
+app.on('will-quit', event => {
+  event.preventDefault()
+  void closePreviewExtractor().finally(() => app.exit(0))
+})

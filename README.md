@@ -1,0 +1,192 @@
+# Pairview
+
+Pairview is a local desktop photo browser for photographers who shoot RAW+JPEG. Matching files are paired by filename and handled as one photo, while JPEGs provide fast previews and RAW files remain available for editing and export.
+
+## Features
+
+- **Automatic pairing:** case-insensitive basename matching for JPEG and RAW files, with natural filename sorting and unpaired-file support.
+- **Fast progressive previews:** embedded EXIF thumbnails appear first, followed by cached working thumbnails and full-size previews.
+- **Large-folder support:** filenames appear before file metadata finishes loading, and thumbnail work is concurrency-limited.
+- **Full-screen carousel:** click-point zoom, click-to-fit, mouse-drag panning, vertical/horizontal wheel panning, and a filmstrip.
+- **EXIF details:** dimensions, megapixels, capture time, camera, lens, ISO, aperture, shutter speed, and focal length.
+- **Selection mode:** sticky multi-select with additive clicks and Shift ranges. Photos cannot be opened while a selection is active.
+- **File workflows:** copy or export JPEG-only or RAW-only selections, and drag files directly into other applications.
+- **File-manager drops:** drop a folder to open it, or drop RAW/JPEG files to open their parent folder and focus the first photo.
+- **Recents and search:** recent folders, pair/unpaired filters, filename search, sorting, and adjustable grid density.
+- **Local and private:** no accounts, telemetry, uploads, or cloud services.
+
+## Supported RAW formats
+
+Pairview recognizes formats from major camera manufacturers, including:
+
+- Fujifilm: RAF
+- Nikon: NEF, NRW
+- Canon: CR2, CR3, CRW
+- Olympus/OM System: ORF
+- Panasonic: RW2, RWL, RWZ
+- Sony: ARW, SR2, SRF
+- Pentax: PEF
+- Sigma: X3F
+- Adobe and others: DNG, GPR, IIQ, PTX, and more
+
+The complete extension list is in `src/shared/photos.ts`. Paired photos use the JPEG for display. RAW-only photos use an embedded camera preview when one is available; Pairview does not develop RAW sensor data.
+
+## Install
+
+### Nix / NixOS
+
+Install into the current user profile:
+
+```sh
+nix profile install .
+```
+
+Then launch from the application menu or run:
+
+```sh
+pairview
+```
+
+Build and run without installing:
+
+```sh
+nix run
+```
+
+Using the classic Nix commands:
+
+```sh
+nix-build
+./result/bin/pairview
+```
+
+The Nix package includes Electron, ExifTool's Perl dependency, and `wl-copy` for reliable Wayland file clipboard integration.
+
+### Prebuilt packages
+
+Generated packages are written to `dist/`:
+
+- Linux: AppImage, DEB, and RPM
+- Windows: x64 ZIP
+- macOS: Intel x64 and Apple Silicon ARM64 ZIPs
+
+The packages produced by these scripts are unsigned. Windows SmartScreen and macOS Gatekeeper may require an explicit approval before opening them.
+
+## Controls
+
+| Action | Result |
+| --- | --- |
+| Click a photo | Open the carousel when no selection is active |
+| Shift+click | Enter selection mode and select a photo |
+| Click in selection mode | Toggle that photo without opening it |
+| Shift+click from the selection anchor | Add a range to the selection |
+| Escape | Clear the selection, close a menu, or leave the carousel |
+| Ctrl/Cmd+A | Select all visible photos |
+| Ctrl/Cmd+C | Copy using the selected JPEG/RAW format |
+| Ctrl/Cmd+Shift+C | Copy RAW files |
+| Space or Enter | Open the active photo when no selection is active |
+| Arrow keys | Navigate the grid or carousel |
+| `/` | Focus filename search |
+| Click a preview image | Zoom into that point; click again to fit |
+| Drag a zoomed image | Pan without leaving zoom |
+| Vertical or horizontal wheel | Pan a zoomed image |
+| Shift+vertical wheel | Pan horizontally |
+
+To drag files into another application, choose JPEG or RAW in the toolbar and drag a photo. With a selection active, the JPEG and RAW buttons in the selection bar provide explicit format-specific dragging and copying.
+
+## Development
+
+Requirements:
+
+- Node.js 24 or newer
+- npm
+- Platform tools required by Electron Builder for the desired installer targets
+
+Install and run:
+
+```sh
+npm install
+npm run dev
+```
+
+Create a production build:
+
+```sh
+npm run build
+npm start
+```
+
+On NixOS, build and launch the native Nix package instead:
+
+```sh
+npm run start:nix
+```
+
+### Checks
+
+```sh
+npm run typecheck
+npm test
+```
+
+Tests cover pairing, sorting, format-specific file selection, malformed JPEG handling, and the embedded EXIF thumbnail parser.
+
+## Packaging
+
+Linux on NixOS:
+
+```sh
+npm run dist:linux:nix
+```
+
+Windows x64 ZIP from Linux/NixOS:
+
+```sh
+npm run dist:win:nix
+```
+
+macOS Intel and Apple Silicon ZIPs:
+
+```sh
+npm run dist:mac:zip
+```
+
+Native-platform installer builds:
+
+```sh
+npm run dist:linux
+npm run dist:win
+npm run dist:mac
+```
+
+The full Windows and macOS configurations also include NSIS and DMG targets for compatible build hosts. ARM64 packaging scripts are available for Linux and Windows.
+
+`npmRebuild` is disabled for packaging. `scripts/use-platform-sharp.mjs` stages the correct Sharp and ExifTool binaries for each target instead, preventing host binaries from leaking into cross-platform archives.
+
+## Preview pipeline
+
+Pairview uses several paths to minimize time-to-first-view:
+
+1. Directory entries are paired immediately, without waiting for file stats.
+2. A small JPEG-header parser reads at most 256 KiB to locate the embedded EXIF thumbnail.
+3. Working WebP thumbnails are generated lazily and cached on disk.
+4. At most two normal thumbnail renders run concurrently; full-size carousel renders receive queue priority.
+5. The carousel displays an instant/working draft while the 2200-pixel preview loads.
+6. File sizes and timestamps hydrate in the background with bounded concurrency.
+
+Preview caches are stored in Pairview's Electron `userData/preview-cache` directory.
+
+## Project structure
+
+```text
+src/main/       Electron main process, native files, metadata, previews, packaging support
+src/preload/    Narrow context-bridge API
+src/renderer/   React grid, selection, carousel, and interface
+src/shared/     Shared types, RAW matching, and tests
+scripts/        Platform dependency staging
+resources/      Icons and desktop integration
+```
+
+## Privacy
+
+Pairview only accesses folders chosen by the user and files explicitly dragged or copied through its interface. Image processing and metadata extraction happen locally. Runtime photo data is never uploaded.

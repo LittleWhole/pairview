@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Pairview
+Comment=Browse paired RAW and JPEG photos
+Exec=pairview
+Icon=pairview
+Terminal=false
+Categories=Graphics;Photography;
+Keywords=RAW;JPEG;Photography;Viewer;
+StartupNotify=true
