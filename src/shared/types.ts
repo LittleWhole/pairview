@@ -1,5 +1,5 @@
-export type PhotoFormat = 'jpeg' | 'raw'
-export type PhotoKind = 'pair' | 'jpeg' | 'raw'
+export type PhotoFormat = 'jpeg' | 'raw' | 'original'
+export type PhotoKind = 'pair' | 'jpeg' | 'raw' | 'image'
 export type SortMode = 'name' | 'newest' | 'oldest'
 
 export interface Photo {
@@ -9,11 +9,14 @@ export interface Photo {
   kind: PhotoKind
   jpegPath?: string
   rawPath?: string
+  imagePath?: string
   rawExtension?: string
+  imageExtension?: string
   modifiedAt: number
   capturedAt?: number
   jpegBytes?: number
   rawBytes?: number
+  imageBytes?: number
 }
 
 export interface FolderResult {

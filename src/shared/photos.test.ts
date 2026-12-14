@@ -59,6 +59,27 @@ test('exports only existing files in the selected format', () => {
   assert.deepEqual(pathsForFormat(result.photos, 'raw'), ['/photos/one.raf', '/photos/two.nef'])
 })
 
+test('keeps standalone image formats separate from RAW+JPEG pairs', () => {
+  const result = pairFiles([
+    file('one.raf'),
+    file('one.jpg'),
+    file('one.png'),
+    file('bitmap.bmp'),
+    file('scan.tiff'),
+    file('phone.heic')
+  ], '/photos', 'photos')
+
+  assert.equal(result.photos.length, 5)
+  assert.equal(result.pairCount, 1)
+  assert.equal(result.photos.filter(photo => photo.kind === 'image').length, 4)
+  assert.deepEqual(pathsForFormat(result.photos, 'original').sort(), [
+    '/photos/bitmap.bmp',
+    '/photos/one.png',
+    '/photos/phone.heic',
+    '/photos/scan.tiff'
+  ])
+})
+
 test('extracts base names without altering multi-dot filenames', () => {
   assert.equal(baseNameOf('2026.12.13_001.CR3'), '2026.12.13_001')
   assert.equal(formatBytes(5 * 1024 * 1024), '5.0 MB')

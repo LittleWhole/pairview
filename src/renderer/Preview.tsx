@@ -60,7 +60,7 @@ export default function Preview({ photos, index, onChange, onClose, onCopy, onRe
     element?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
 
     let current = true
-    const source = photo?.jpegPath ?? photo?.rawPath
+    const source = photo?.jpegPath ?? photo?.rawPath ?? photo?.imagePath
     if (source) {
       void window.pairview.getPhotoMetadata(source).then(result => {
         if (current) setMetadata(result)
@@ -169,6 +169,7 @@ export default function Preview({ photos, index, onChange, onClose, onCopy, onRe
         <div className="preview-actions">
           <button className="button secondary" disabled={!photo.jpegPath} onClick={() => onCopy([photo], 'jpeg')}><Copy size={15} /> JPEG</button>
           <button className="button secondary" disabled={!photo.rawPath} onClick={() => onCopy([photo], 'raw')}><Copy size={15} /> RAW</button>
+          {photo.imagePath && <button className="button secondary" onClick={() => onCopy([photo], 'original')}><Copy size={15} /> Image</button>}
           <span className="toolbar-divider" />
           <button className={`icon-button${showInfo ? ' active' : ''}`} title="Photo information" onClick={() => setShowInfo(value => !value)}><Info size={19} /></button>
           <button className="icon-button" title="Close preview (Esc)" onClick={onClose}><X size={21} /></button>
@@ -238,20 +239,30 @@ export default function Preview({ photos, index, onChange, onClose, onCopy, onRe
             )}
             <div className="info-section">
               <span className="info-label">Source files</span>
-              <div className={`source-file${!photo.jpegPath ? ' missing' : ''}`}>
-                <span className="source-icon jpeg"><FileImage size={17} /></span>
-                <div><strong>JPEG</strong><span>{photo.jpegPath ? formatBytes(photo.jpegBytes) : 'Not in this folder'}</span></div>
-                {photo.jpegPath && <Check size={15} />}
-              </div>
-              <div className={`source-file${!photo.rawPath ? ' missing' : ''}`}>
-                <span className="source-icon raw"><FileBox size={17} /></span>
-                <div><strong>{photo.rawExtension ?? 'RAW'}</strong><span>{photo.rawPath ? formatBytes(photo.rawBytes) : 'Not in this folder'}</span></div>
-                {photo.rawPath && <Check size={15} />}
-              </div>
+              {photo.kind === 'image' ? (
+                <div className="source-file">
+                  <span className="source-icon jpeg"><FileImage size={17} /></span>
+                  <div><strong>{photo.imageExtension}</strong><span>{formatBytes(photo.imageBytes)}</span></div>
+                  <Check size={15} />
+                </div>
+              ) : (
+                <>
+                  <div className={`source-file${!photo.jpegPath ? ' missing' : ''}`}>
+                    <span className="source-icon jpeg"><FileImage size={17} /></span>
+                    <div><strong>JPEG</strong><span>{photo.jpegPath ? formatBytes(photo.jpegBytes) : 'Not in this folder'}</span></div>
+                    {photo.jpegPath && <Check size={15} />}
+                  </div>
+                  <div className={`source-file${!photo.rawPath ? ' missing' : ''}`}>
+                    <span className="source-icon raw"><FileBox size={17} /></span>
+                    <div><strong>{photo.rawExtension ?? 'RAW'}</strong><span>{photo.rawPath ? formatBytes(photo.rawBytes) : 'Not in this folder'}</span></div>
+                    {photo.rawPath && <Check size={15} />}
+                  </div>
+                </>
+              )}
             </div>
             <div className="info-section storage-section">
-              <span className="info-label">Combined size</span>
-              <strong>{formatBytes((photo.jpegBytes ?? 0) + (photo.rawBytes ?? 0))}</strong>
+              <span className="info-label">{photo.kind === 'image' ? 'File size' : 'Combined size'}</span>
+              <strong>{formatBytes((photo.jpegBytes ?? 0) + (photo.rawBytes ?? 0) + (photo.imageBytes ?? 0))}</strong>
             </div>
             <button className="button secondary full-width" onClick={() => onReveal(photo)}><Folder size={15} /> Show in file manager</button>
             <div className="info-tip">When zoomed, drag or use either scroll direction to pan. Click the photo to return to fit view.</div>

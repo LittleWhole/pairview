@@ -9,6 +9,8 @@ test('accepts absolute RAW and JPEG paths from open-with launchers', () => {
     '/photos/DSCF0001.RAF',
     'C:\\photos\\DSC_0002.NEF',
     '/photos/readme.txt',
+    '/photos/graphic.png',
+    '/photos/phone.HEIC',
     'relative.jpg'
-  ]), ['/photos/DSCF0001.RAF', 'C:\\photos\\DSC_0002.NEF'])
+  ]), ['/photos/DSCF0001.RAF', 'C:\\photos\\DSC_0002.NEF', '/photos/graphic.png', '/photos/phone.HEIC'])
 })

@@ -1,7 +1,7 @@
 import { app, dialog } from 'electron'
 import { constants, promises as fs } from 'node:fs'
 import path from 'node:path'
-import { extensionOf, JPEG_EXTENSIONS, pairFiles, RAW_EXTENSIONS, type SourceFile } from '../shared/photos'
+import { extensionOf, IMAGE_EXTENSIONS, JPEG_EXTENSIONS, pairFiles, RAW_EXTENSIONS, type SourceFile } from '../shared/photos'
 import type { DropResult, FileMetadata, FolderResult } from '../shared/types'
 
 const recentPath = () => path.join(app.getPath('userData'), 'recent-folders.json')
@@ -30,7 +30,7 @@ export async function loadFolder(folderPath: string): Promise<FolderResult> {
   const supported = entries.filter(entry => {
     if (entry.name.startsWith('.') || (!entry.isFile() && !entry.isSymbolicLink())) return false
     const extension = extensionOf(entry.name)
-    return JPEG_EXTENSIONS.has(extension) || RAW_EXTENSIONS.has(extension)
+    return JPEG_EXTENSIONS.has(extension) || RAW_EXTENSIONS.has(extension) || IMAGE_EXTENSIONS.has(extension)
   })
 
   const files: SourceFile[] = supported.map(entry => ({
@@ -50,7 +50,7 @@ export async function loadFolderMetadata(folderPath: string): Promise<FileMetada
   const paths = entries.filter(entry => {
     if (entry.name.startsWith('.') || (!entry.isFile() && !entry.isSymbolicLink())) return false
     const extension = extensionOf(entry.name)
-    return JPEG_EXTENSIONS.has(extension) || RAW_EXTENSIONS.has(extension)
+    return JPEG_EXTENSIONS.has(extension) || RAW_EXTENSIONS.has(extension) || IMAGE_EXTENSIONS.has(extension)
   }).map(entry => path.join(folderPath, entry.name))
   const metadata: Array<FileMetadata | null> = new Array(paths.length).fill(null)
   let cursor = 0
@@ -80,8 +80,8 @@ export async function openDroppedPaths(paths: string[]): Promise<DropResult | nu
   const folderPath = directory ? source : path.dirname(source)
   const folder = await loadFolder(folderPath)
   if (directory) return { folder }
-  const photo = folder.photos.find(item => item.jpegPath === source || item.rawPath === source)
-  if (!photo) throw new Error('The dropped file is not a supported RAW or JPEG photo.')
+  const photo = folder.photos.find(item => item.jpegPath === source || item.rawPath === source || item.imagePath === source)
+  if (!photo) throw new Error('The dropped file is not a supported image.')
   return { folder, photoId: photo.id }
 }
 

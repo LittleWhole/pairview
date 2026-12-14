@@ -4,7 +4,7 @@ import {
   FileImage, Folder as FolderIcon, FolderOpen, Grid2X2, Images, Image as ImageIcon,
   Info, LoaderCircle, Minus, Plus, RefreshCw, Search, X
 } from 'lucide-react'
-import { formatBytes, pathsForFormat, sortPhotos } from '../shared/photos'
+import { formatBytes, pathsForDrag, pathsForFormat, sortPhotos } from '../shared/photos'
 import type { DropResult, FolderResult, Photo, PhotoFormat, SortMode } from '../shared/types'
 import PhotoCard from './PhotoCard'
 import Preview from './Preview'
@@ -135,17 +135,19 @@ export default function App() {
         const photos = current.photos.map(photo => {
           const jpeg = photo.jpegPath ? byPath.get(photo.jpegPath) : undefined
           const raw = photo.rawPath ? byPath.get(photo.rawPath) : undefined
+          const image = photo.imagePath ? byPath.get(photo.imagePath) : undefined
           return {
             ...photo,
-            modifiedAt: Math.max(jpeg?.modifiedAt ?? 0, raw?.modifiedAt ?? 0),
+            modifiedAt: Math.max(jpeg?.modifiedAt ?? 0, raw?.modifiedAt ?? 0, image?.modifiedAt ?? 0),
             jpegBytes: jpeg?.size,
-            rawBytes: raw?.size
+            rawBytes: raw?.size,
+            imageBytes: image?.size
           }
         })
         return {
           ...current,
           photos,
-          totalBytes: photos.reduce((total, photo) => total + (photo.jpegBytes ?? 0) + (photo.rawBytes ?? 0), 0)
+          totalBytes: photos.reduce((total, photo) => total + (photo.jpegBytes ?? 0) + (photo.rawBytes ?? 0) + (photo.imageBytes ?? 0), 0)
         }
       })
     }).catch(() => undefined)
@@ -173,7 +175,8 @@ export default function App() {
       return
     }
     await window.pairview.copyFiles(paths)
-    notify(`${formatCount(paths.length, format.toUpperCase())} copied — paste into any app`)
+    const label = format === 'original' ? 'image' : format.toUpperCase()
+    notify(`${formatCount(paths.length, label)} copied — paste into any app`)
   }, [notify])
 
   const exportPhotos = useCallback(async (format: PhotoFormat, targets = selectedPhotos) => {
@@ -226,23 +229,24 @@ export default function App() {
   const handleDrag = (event: DragEvent, photo: Photo) => {
     event.preventDefault()
     const targets = selected.has(photo.id) ? selectedPhotos : [photo]
-    window.pairview.startDrag(pathsForFormat(targets, copyFormat), copyFormat)
+    window.pairview.startDrag(pathsForDrag(targets, copyFormat), copyFormat)
   }
 
   const handleActionDrag = (event: DragEvent, format: PhotoFormat) => {
     event.preventDefault()
     window.pairview.startDrag(pathsForFormat(selectedPhotos, format), format)
   }
-
   useEffect(() => window.pairview.onMenuCommand((command, photoId) => {
     const photo = folder?.photos.find(item => item.id === photoId)
     const targets = photo && !selected.has(photo.id) ? [photo] : selectedPhotos
     if (command === 'open-preview' && photo && selected.size === 0) setPreviewIndex(photos.findIndex(item => item.id === photo.id))
     if (command === 'copy-jpeg') void copyPhotos(targets, 'jpeg')
     if (command === 'copy-raw') void copyPhotos(targets, 'raw')
+    if (command === 'copy-original') void copyPhotos(targets, 'original')
     if (command === 'export-jpeg') void exportPhotos('jpeg', targets)
     if (command === 'export-raw') void exportPhotos('raw', targets)
-    if (command === 'reveal' && photo) void window.pairview.revealFile(photo.jpegPath ?? photo.rawPath ?? '')
+    if (command === 'export-original') void exportPhotos('original', targets)
+    if (command === 'reveal' && photo) void window.pairview.revealFile(photo.jpegPath ?? photo.rawPath ?? photo.imagePath ?? '')
     if (command === 'drag-failed') notify('Native drag failed. Use Export or Copy instead.')
   }), [folder, selected, selectedPhotos, photos, copyPhotos, exportPhotos])
 
@@ -470,9 +474,10 @@ export default function App() {
           <div className="selection-actions">
             <button className="button file-action jpeg-action" draggable={selectedPhotos.some(photo => photo.jpegPath)} onDragStart={event => handleActionDrag(event, 'jpeg')} onClick={() => void copyPhotos(selectedPhotos, 'jpeg')} disabled={!selectedPhotos.some(photo => photo.jpegPath)} title="Copy JPEG files, or drag them into another application"><FileImage size={16} /><span>JPEG</span><Copy size={13} /></button>
             <button className="button file-action raw-action" draggable={selectedPhotos.some(photo => photo.rawPath)} onDragStart={event => handleActionDrag(event, 'raw')} onClick={() => void copyPhotos(selectedPhotos, 'raw')} disabled={!selectedPhotos.some(photo => photo.rawPath)} title="Copy RAW files, or drag them into another application"><FileBox size={16} /><span>RAW</span><Copy size={13} /></button>
+            {selectedPhotos.some(photo => photo.imagePath) && <button className="button file-action image-action" draggable onDragStart={event => handleActionDrag(event, 'original')} onClick={() => void copyPhotos(selectedPhotos, 'original')} title="Copy standalone images, or drag them into another application"><ImageIcon size={16} /><span>Image</span><Copy size={13} /></button>}
             <div className="export-menu-wrap">
               <button className={`button secondary export-button${exportMenu ? ' active' : ''}`} onClick={() => setExportMenu(value => !value)}><Download size={16} /><span>Export</span><ChevronDown size={13} /></button>
-              {exportMenu && <div className="export-menu"><button onClick={() => void exportPhotos('jpeg')}><FileImage size={15} />Export JPEG files…</button><button onClick={() => void exportPhotos('raw')}><FileBox size={15} />Export RAW files…</button></div>}
+              {exportMenu && <div className="export-menu"><button onClick={() => void exportPhotos('jpeg')}><FileImage size={15} />Export JPEG files…</button><button onClick={() => void exportPhotos('raw')}><FileBox size={15} />Export RAW files…</button>{selectedPhotos.some(photo => photo.imagePath) && <button onClick={() => void exportPhotos('original')}><ImageIcon size={15} />Export standalone images…</button>}</div>}
             </div>
             <button className="icon-button clear-selection" title="Clear selection" onClick={() => setSelected(new Set())}><X size={18} /></button>
           </div>
@@ -486,7 +491,7 @@ export default function App() {
           onChange={setPreviewIndex}
           onClose={() => setPreviewIndex(null)}
           onCopy={(targets, format) => void copyPhotos(targets, format)}
-          onReveal={photo => void window.pairview.revealFile(photo.jpegPath ?? photo.rawPath ?? '')}
+          onReveal={photo => void window.pairview.revealFile(photo.jpegPath ?? photo.rawPath ?? photo.imagePath ?? '')}
         />
       )}
 

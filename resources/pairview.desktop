@@ -7,5 +7,5 @@ Icon=pairview
 Terminal=false
 Categories=Graphics;Photography;
 Keywords=RAW;JPEG;Photography;Viewer;
-MimeType=image/jpeg;image/jpg;image/x-raw;image/x-dng;image/x-adobe-dng;image/x-fuji-raf;image/x-nikon-nef;image/x-nikon-nrw;image/x-canon-cr2;image/x-canon-cr3;image/x-canon-crw;image/x-olympus-orf;image/x-panasonic-rw2;image/x-panasonic-raw;image/x-sony-arw;image/x-pentax-pef;image/x-sigma-x3f;
+MimeType=image/jpeg;image/jpg;image/png;image/apng;image/bmp;image/x-ms-bmp;image/tiff;image/gif;image/webp;image/avif;image/heic;image/heif;image/heic-sequence;image/heif-sequence;image/jxl;image/jp2;image/x-icon;image/svg+xml;image/x-raw;image/x-dng;image/x-adobe-dng;image/x-fuji-raf;image/x-nikon-nef;image/x-nikon-nrw;image/x-canon-cr2;image/x-canon-cr3;image/x-canon-crw;image/x-olympus-orf;image/x-panasonic-rw2;image/x-panasonic-raw;image/x-sony-arw;image/x-pentax-pef;image/x-sigma-x3f;
 StartupNotify=true

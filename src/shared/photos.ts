@@ -1,4 +1,4 @@
-import type { FolderResult, Photo, SortMode } from './types'
+import type { FolderResult, Photo, PhotoFormat, SortMode } from './types'
 
 export const RAW_EXTENSIONS = new Set([
   '3fr', 'ari', 'arw', 'bay', 'cap', 'cr2', 'cr3', 'crw', 'dcr', 'dcs', 'dng',
@@ -8,6 +8,11 @@ export const RAW_EXTENSIONS = new Set([
 ])
 
 export const JPEG_EXTENSIONS = new Set(['jpg', 'jpeg', 'jpe', 'jfif'])
+
+export const IMAGE_EXTENSIONS = new Set([
+  'png', 'apng', 'bmp', 'dib', 'tif', 'tiff', 'gif', 'webp', 'avif', 'heic', 'heif',
+  'hif', 'jxl', 'jp2', 'j2k', 'jpf', 'jpx', 'pnm', 'ppm', 'pgm', 'pbm', 'ico', 'svg'
+])
 
 export interface SourceFile {
   name: string
@@ -28,9 +33,14 @@ export function baseNameOf(name: string): string {
 
 export function pairFiles(files: SourceFile[], folderPath: string, folderName: string): FolderResult {
   const groups = new Map<string, { jpeg: SourceFile[]; raw: SourceFile[] }>()
+  const images: SourceFile[] = []
 
   for (const file of files) {
     const extension = extensionOf(file.name)
+    if (IMAGE_EXTENSIONS.has(extension)) {
+      images.push(file)
+      continue
+    }
     const isJpeg = JPEG_EXTENSIONS.has(extension)
     const isRaw = RAW_EXTENSIONS.has(extension)
     if (!isJpeg && !isRaw) continue
@@ -66,6 +76,20 @@ export function pairFiles(files: SourceFile[], folderPath: string, folderName: s
     totalBytes += (jpeg?.size ?? 0) + (raw?.size ?? 0)
   }
 
+  for (const image of images) {
+    photos.push({
+      id: encodeURIComponent(image.path),
+      name: image.name,
+      baseName: baseNameOf(image.name),
+      kind: 'image',
+      imagePath: image.path,
+      imageExtension: extensionOf(image.name).toUpperCase(),
+      modifiedAt: image.modifiedAt,
+      imageBytes: image.size
+    })
+    totalBytes += image.size
+  }
+
   return {
     path: folderPath,
     name: folderName,
@@ -84,11 +108,15 @@ export function sortPhotos(photos: Photo[], mode: SortMode): Photo[] {
   })
 }
 
-export function pathsForFormat(photos: Photo[], format: 'jpeg' | 'raw'): string[] {
+export function pathsForFormat(photos: Photo[], format: PhotoFormat): string[] {
   return photos.flatMap(photo => {
-    const path = format === 'jpeg' ? photo.jpegPath : photo.rawPath
+    const path = format === 'jpeg' ? photo.jpegPath : format === 'raw' ? photo.rawPath : photo.imagePath
     return path ? [path] : []
   })
+}
+
+export function pathsForDrag(photos: Photo[], format: PhotoFormat): string[] {
+  return [...new Set([...pathsForFormat(photos, format), ...pathsForFormat(photos, 'original')])]
 }
 
 export function formatBytes(bytes = 0, precision = 1): string {

@@ -2,6 +2,20 @@
 
 All notable changes to Pairview are documented here. The project uses semantic versioning and remains on major version `0` during early development.
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- Standalone PNG/APNG, BMP/DIB, TIFF, GIF, WebP, AVIF, HEIC/HEIF/HIF, JPEG XL, JPEG 2000, PNM/PPM/PGM/PBM, ICO, and SVG support.
+- Original-file copy, export, drag, metadata, and open-with support for standalone images.
+- Browser-native fallback decoding for formats that cannot be resized by Sharp.
+- Lazy HEIF/HEIC pixel decoding for HEVC images unsupported by Sharp's prebuilt codecs.
+- Standalone-image pairing and open-with tests.
+
+### Fixed
+
+- Aligned the icon's sun and mountain artwork with the rotated front card.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
@@ -52,6 +66,7 @@ All notable changes to Pairview are documented here. The project uses semantic v
 - About panel with manual GitHub update checks and semantic version comparison.
 - GitHub-ready README, project icon, packaging scripts, and automated tests.
 
+[0.3.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.3.0
 [0.2.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.2.0
 [0.1.2]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.2
 [0.1.1]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.1

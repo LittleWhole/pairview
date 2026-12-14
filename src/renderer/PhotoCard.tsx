@@ -14,7 +14,8 @@ interface PhotoCardProps {
 }
 
 function sourceFor(photo: Photo): { path: string; raw: number } {
-  return { path: photo.jpegPath ?? photo.rawPath ?? '', raw: photo.jpegPath ? 0 : 1 }
+  const raw = !photo.jpegPath && !photo.imagePath && Boolean(photo.rawPath)
+  return { path: photo.jpegPath ?? photo.rawPath ?? photo.imagePath ?? '', raw: raw ? 1 : 0 }
 }
 
 export function previewUrl(photo: Photo, width: number): string {
@@ -31,6 +32,7 @@ export function instantUrl(photo: Photo): string {
 
 export function formatLabel(photo: Photo): string {
   if (photo.kind === 'pair') return `JPEG + ${photo.rawExtension}`
+  if (photo.kind === 'image') return photo.imageExtension ?? 'IMAGE'
   return photo.kind === 'raw' ? photo.rawExtension ?? 'RAW' : 'JPEG'
 }
 

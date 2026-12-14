@@ -5,6 +5,7 @@ import { constants, promises as fs } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { extractJpegExifThumbnail } from './jpeg'
+import { extensionOf } from '../shared/photos'
 
 const pending = new Map<string, Promise<string>>()
 const cacheDirectory = () => path.join(app.getPath('userData'), 'preview-cache')
@@ -56,6 +57,19 @@ async function sourceForRaw(rawPath: string, instant = false): Promise<Buffer> {
   throw new Error('No embedded JPEG preview found')
 }
 
+async function standardImageInput(sourcePath: string): Promise<{
+  input: string | Buffer
+  raw?: { width: number; height: number; channels: 4 }
+}> {
+  if (!['heic', 'heif', 'hif'].includes(extensionOf(sourcePath))) return { input: sourcePath }
+  const decode = (await import('heic-decode')).default
+  const image = await decode({ buffer: new Uint8Array(await fs.readFile(sourcePath)) })
+  return {
+    input: Buffer.from(image.data.buffer, image.data.byteOffset, image.data.byteLength),
+    raw: { width: image.width, height: image.height, channels: 4 }
+  }
+}
+
 async function makePreview(sourcePath: string, raw: boolean, width: number): Promise<string> {
   const stat = await fs.stat(sourcePath)
   const key = createHash('sha256').update(`${sourcePath}:${stat.mtimeMs}:${stat.size}:${width}`).digest('hex')
@@ -72,10 +86,10 @@ async function makePreview(sourcePath: string, raw: boolean, width: number): Pro
       const limiter = width <= 96 ? instantRenderLimit : renderLimit
       await limiter(async () => {
         await fs.mkdir(cacheDirectory(), { recursive: true })
-        const input = raw ? await sourceForRaw(sourcePath) : sourcePath
+        const source = raw ? { input: await sourceForRaw(sourcePath), raw: undefined } : await standardImageInput(sourcePath)
         const temporary = `${target}-${process.pid}-${Date.now()}.tmp`
         const sharp = (await loadSharp()).default
-        await sharp(input, { limitInputPixels: false, sequentialRead: true })
+        await sharp(source.input, { limitInputPixels: false, sequentialRead: true, raw: source.raw })
           .rotate()
           .resize({
             width,
@@ -124,6 +138,7 @@ export function registerPreviewProtocol(): void {
       const preview = await makePreview(sourcePath, raw, width)
       return net.fetch(pathToFileURL(preview).toString())
     } catch (error) {
+      if (!raw) return net.fetch(pathToFileURL(sourcePath).toString())
       if (url.hostname === 'preview') console.error(`Preview failed for ${sourcePath}:`, error)
       return new Response('Preview unavailable', { status: 404 })
     }

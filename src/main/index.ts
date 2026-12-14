@@ -147,9 +147,11 @@ function registerIpc(): void {
       { type: 'separator' },
       { label: 'Copy JPEG', enabled: Boolean(photo.jpegPath), accelerator: 'CmdOrCtrl+C', click: () => sendCommand('copy-jpeg', photoId) },
       { label: 'Copy RAW', enabled: Boolean(photo.rawPath), accelerator: 'CmdOrCtrl+Shift+C', click: () => sendCommand('copy-raw', photoId) },
+      { label: 'Copy Image', enabled: Boolean(photo.imagePath), click: () => sendCommand('copy-original', photoId) },
       { type: 'separator' },
       { label: 'Export JPEG…', enabled: Boolean(photo.jpegPath), click: () => sendCommand('export-jpeg', photoId) },
       { label: 'Export RAW…', enabled: Boolean(photo.rawPath), click: () => sendCommand('export-raw', photoId) },
+      { label: 'Export Image…', enabled: Boolean(photo.imagePath), click: () => sendCommand('export-original', photoId) },
       { type: 'separator' },
       { label: 'Show in file manager', click: () => sendCommand('reveal', photoId) }
     ]

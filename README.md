@@ -6,7 +6,7 @@
   **A fast, local-first RAW + JPEG photo viewer for Linux, macOS, and Windows.**
 
   <p>
-    <a href="https://github.com/LittleWhole/pairview/releases/latest"><img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-4c1c72" /></a>
+    <a href="https://github.com/LittleWhole/pairview/releases/latest"><img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-4c1c72" /></a>
     <a href="#install"><img alt="Linux, macOS, and Windows" src="https://img.shields.io/badge/platforms-Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-555555" /></a>
     <a href="#nix--nixos"><img alt="Nix flake ready" src="https://img.shields.io/badge/Nix-flake%20ready-5277c3?logo=nixos&logoColor=white" /></a>
     <a href="#privacy"><img alt="Local and private" src="https://img.shields.io/badge/local%20%26%20private-100%25-4c1c72" /></a>
@@ -30,6 +30,7 @@ Pairview pairs matching RAW and JPEG files by filename and handles them as one p
 ## Features
 
 - **Automatic pairing:** case-insensitive basename matching for JPEG and RAW files, with natural filename sorting and unpaired-file support.
+- **Additional image formats:** PNG, BMP, TIFF, GIF, WebP, AVIF, HEIC/HEIF, JPEG XL, JPEG 2000, and more.
 - **Fast progressive previews:** embedded EXIF thumbnails appear first, followed by cached working thumbnails and full-size previews.
 - **Large-folder support:** filenames appear before file metadata finishes loading, and thumbnail work is concurrency-limited.
 - **Full-screen carousel:** click-point zoom, click-to-fit, mouse-drag panning, vertical/horizontal wheel panning, and a filmstrip.
@@ -41,9 +42,21 @@ Pairview pairs matching RAW and JPEG files by filename and handles them as one p
 - **Recents and search:** recent folders, pair/unpaired filters, filename search, sorting, and adjustable grid density.
 - **Local and private:** no accounts, telemetry, uploads, or cloud services.
 
-## Supported RAW formats
+## Supported image and RAW formats
 
-Pairview recognizes formats from major camera manufacturers, including:
+Standalone formats are displayed as individual photos and support original-file copy, export, drag, metadata, and open-with workflows:
+
+- PNG and APNG
+- BMP and DIB
+- TIFF
+- GIF and WebP
+- AVIF
+- HEIC, HEIF, and HIF
+- JPEG XL, JPEG 2000, PNM/PPM/PGM/PBM, ICO, and SVG
+
+Actual decoding depends on the codecs available in the bundled image library and Chromium. Unsupported or damaged files show an unavailable-preview state without affecting the rest of the folder.
+
+Pairview also recognizes RAW formats from major camera manufacturers, including:
 
 - Fujifilm: RAF
 - Nikon: NEF, NRW
@@ -135,7 +148,7 @@ To drag files into another application, choose JPEG or RAW in the toolbar and dr
 
 ## Updates and versioning
 
-Pairview uses semantic versioning and remains on major version `0` during early development. The current release is `0.2.0`.
+Pairview uses semantic versioning and remains on major version `0` during early development. The current release is `0.3.0`.
 
 Open **About Pairview** from the top bar to see the installed version and check GitHub for a newer release. Update checks are manual, download nothing automatically, and send no photo or folder information.
 

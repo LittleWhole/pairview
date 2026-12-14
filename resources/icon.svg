@@ -2,6 +2,6 @@
   <rect width="512" height="512" rx="112" fill="#202024"/>
   <rect x="112" y="105" width="238" height="300" rx="24" fill="#34343a" stroke="#777780" stroke-width="12" transform="rotate(-8 231 255)"/>
   <rect x="162" y="112" width="238" height="300" rx="24" fill="#e7e7eb" stroke="#ffffff" stroke-width="8" transform="rotate(7 281 262)"/>
-  <circle cx="318" cy="200" r="27" fill="#777780"/>
-  <path d="M182 350l60-72 43 48 38-46 51 70z" fill="#55555e"/>
+  <circle cx="318" cy="200" r="27" fill="#777780" transform="rotate(7 281 262)"/>
+  <path d="M182 350l60-72 43 48 38-46 51 70z" fill="#55555e" transform="rotate(7 281 262)"/>
 </svg>
