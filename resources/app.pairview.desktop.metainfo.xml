@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.pairview.desktop</id>
+  <name>Pairview</name>
+  <summary>Browse paired RAW and JPEG photos</summary>
+  <developer id="com.github.littlewhole">
+    <name>LittleWhole</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Pairview is a local-first photo viewer for RAW and JPEG shooters. Matching files are paired by filename and handled as one photo, with fast progressive previews, full-screen zoom and panning, camera metadata, and format-specific copy, export, and drag.</p>
+    <p>Standalone PNG, BMP, TIFF, GIF, WebP, AVIF, HEIC/HEIF, and other image formats are also supported. Photo processing and metadata extraction happen locally.</p>
+  </description>
+  <launchable type="desktop-id">pairview.desktop</launchable>
+  <provides>
+    <binary>pairview</binary>
+  </provides>
+  <url type="homepage">https://github.com/LittleWhole/pairview</url>
+  <url type="bugtracker">https://github.com/LittleWhole/pairview/issues</url>
+  <url type="vcs-browser">https://github.com/LittleWhole/pairview</url>
+  <url type="help">https://github.com/LittleWhole/pairview#controls</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Paired RAW and JPEG photos in the Pairview library</caption>
+      <image type="source">https://raw.githubusercontent.com/LittleWhole/pairview/main/resources/screenshots/library.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Full-screen preview with metadata and a thumbnail filmstrip</caption>
+      <image type="source">https://raw.githubusercontent.com/LittleWhole/pairview/main/resources/screenshots/preview.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.3.1" date="2026-12-14">
+      <url type="details">https://github.com/LittleWhole/pairview/releases/tag/v0.3.1</url>
+    </release>
+    <release version="0.3.0" date="2026-12-14"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Graphics</category>
+    <category>Photography</category>
+  </categories>
+  <keywords>
+    <keyword>RAW</keyword>
+    <keyword>JPEG</keyword>
+    <keyword>photography</keyword>
+    <keyword>image viewer</keyword>
+  </keywords>
+</component>

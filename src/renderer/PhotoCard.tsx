@@ -90,14 +90,17 @@ export default function PhotoCard({ photo, selected, active, onClick, onOpen, on
           />
         )}
         <span className={`format-badge ${photo.kind}`}>
-          {photo.kind === 'pair' && <span className="pair-dot" />}
           {formatLabel(photo)}
         </span>
         <span className="selection-check"><Check size={14} strokeWidth={3} /></span>
       </div>
       <div className="photo-caption">
         <div className="photo-name" title={photo.name}>{photo.baseName}</div>
-        <FileImage size={14} className="caption-icon" />
+        {photo.kind === 'pair' ? (
+          <span className="caption-icon pair-icons" aria-hidden="true"><FileImage size={12} /><FileImage size={12} /></span>
+        ) : (
+          <FileImage size={14} className="caption-icon" />
+        )}
       </div>
     </article>
   )

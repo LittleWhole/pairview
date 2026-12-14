@@ -8,7 +8,7 @@
 
 buildNpmPackage rec {
   pname = "pairview";
-  version = "0.3.0";
+  version = "0.3.1";
 
   src = lib.cleanSourceWith {
     src = ./.;
@@ -17,7 +17,7 @@ buildNpmPackage rec {
       in !(builtins.elem base [ "node_modules" "release" "dist" ".git" ]);
   };
 
-  npmDepsHash = "sha256-q87g5DX6soPBePVQ21NfZyfQCzULyfR34Lr9Ctqh6z4=";
+  npmDepsHash = "sha256-wjJKYGfgwCqyV8zm9jUiYw5dSNRIlNLQnkO7II/YR6I=";
   ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
   nativeBuildInputs = [ makeWrapper ];
 
@@ -29,7 +29,7 @@ buildNpmPackage rec {
 
   installPhase = ''
     runHook preInstall
-    mkdir -p $out/share/pairview $out/bin $out/share/applications $out/share/icons/hicolor/512x512/apps
+    mkdir -p $out/share/pairview $out/bin $out/share/applications $out/share/icons/hicolor/512x512/apps $out/share/metainfo $out/share/licenses/pairview
     cp -r out package.json resources $out/share/pairview/
     npm prune --omit=dev
     cp -r node_modules $out/share/pairview/
@@ -40,11 +40,24 @@ buildNpmPackage rec {
     substituteInPlace $out/share/applications/pairview.desktop \
       --replace-fail "Exec=pairview" "Exec=$out/bin/pairview"
     cp resources/icon.png $out/share/icons/hicolor/512x512/apps/pairview.png
+    cp resources/app.pairview.desktop.metainfo.xml $out/share/metainfo/
+    cp LICENSE $out/share/licenses/pairview/LICENSE
     runHook postInstall
   '';
 
   meta = {
     description = "Fast paired RAW and JPEG photo viewer";
+    homepage = "https://github.com/LittleWhole/pairview";
+    changelog = "https://github.com/LittleWhole/pairview/blob/main/CHANGELOG.md";
+    license = lib.licenses.mit;
+    maintainers = [
+      {
+        name = "LittleWhole";
+        github = "LittleWhole";
+        githubId = 23426503;
+        email = "dsling@umd.edu";
+      }
+    ];
     mainProgram = "pairview";
     platforms = lib.platforms.linux;
   };

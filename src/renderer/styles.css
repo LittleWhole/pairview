@@ -676,24 +676,20 @@ button:not(:disabled) {
 
 .photo-image-wrap > .format-badge {
   position: absolute;
+  z-index: 3;
   top: 8px;
   left: 8px;
+  pointer-events: none;
 }
 
 .format-badge.pair {
   color: #e7e7eb;
 }
 
-.pair-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 5px rgba(255, 255, 255, 0.45);
-}
 
 .selection-check {
   position: absolute;
+  z-index: 3;
   top: 8px;
   right: 8px;
   display: grid;
@@ -735,6 +731,12 @@ button:not(:disabled) {
   flex: 0 0 auto;
   margin-left: auto;
   color: #535358;
+}
+
+.pair-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .library-status {
