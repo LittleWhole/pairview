@@ -1,0 +1,3 @@
+#!/bin/sh
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+exec "$SNAP/usr/lib/pairview-electron/electron" "$SNAP/usr/share/pairview" "$@"

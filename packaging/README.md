@@ -60,9 +60,34 @@ The current WinGet package uses portable ZIP installers. Native NSIS artifacts f
 
 Publish `aur/PKGBUILD` and `aur/.SRCINFO` to an AUR repository named `pairview-bin`. Validate with `makepkg` and `namcap` before pushing. The package extracts the official DEB and installs the MIT license.
 
-## Flathub and Snap
+## Flathub
 
-AppStream metadata, desktop integration, icons, and a clean screenshot are included in `resources/`. Flathub additionally requires an offline Flatpak build with generated npm sources; Snap requires a `snapcraft.yaml`. Those sandbox-specific build manifests should be tested in their respective builders before submission.
+`flathub/app.pairview.desktop.yml`, `generated-sources.json`, and `pairview.sh` form the offline source-build submission. The manifest uses the Electron BaseApp and permits home/removable-media access plus network access for manual update checks.
+
+Validate locally:
+
+```sh
+flatpak-builder --show-manifest packaging/flathub/app.pairview.desktop.yml
+flatpak-builder --force-clean /tmp/pairview-flatpak-build packaging/flathub/app.pairview.desktop.yml
+```
+
+Regenerate npm sources whenever `package-lock.json` changes:
+
+```sh
+flatpak-node-generator npm package-lock.json -o packaging/flathub/generated-sources.json
+```
+
+Submit these files to a new Flathub repository following https://github.com/flathub/flathub/wiki/App-Submission.
+
+## Snap
+
+`snap/snapcraft.yaml` and `snap/pairview.launcher` provide a strict Core24 source build for amd64 and arm64. Build on an Ubuntu Snapcraft host:
+
+```sh
+snapcraft -f packaging/snap/snapcraft.yaml --destructive-mode
+```
+
+Review removable-media and browser-sandbox permissions with `snap review` before uploading to Snapcraft. The manifest is also validated against Canonical's current JSON schema.
 
 ## Signing
 

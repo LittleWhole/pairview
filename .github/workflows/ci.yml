@@ -25,9 +25,11 @@ jobs:
       - name: Validate Linux metadata
         run: |
           sudo apt-get update
-          sudo apt-get install -y appstream desktop-file-utils
+          sudo apt-get install -y appstream desktop-file-utils flatpak-builder
           desktop-file-validate resources/pairview.desktop
           appstreamcli validate --no-net resources/app.pairview.desktop.metainfo.xml
+          flatpak-builder --show-manifest packaging/flathub/app.pairview.desktop.yml > /dev/null
+      - run: npm run validate:snap
 
   nix:
     runs-on: ubuntu-latest

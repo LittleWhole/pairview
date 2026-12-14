@@ -1,0 +1,75 @@
+name: pairview
+base: core24
+version: '0.3.1'
+summary: Local-first RAW, JPEG, and general image viewer
+description: |
+  Pairview pairs RAW and JPEG files by filename and handles them as one photo.
+  It includes progressive previews, full-screen zoom and panning, metadata,
+  format-specific copy and export, and support for common standalone formats.
+  Photo processing and metadata extraction happen locally.
+
+grade: stable
+confinement: strict
+license: MIT
+website: https://github.com/LittleWhole/pairview
+source-code: https://github.com/LittleWhole/pairview
+issues: https://github.com/LittleWhole/pairview/issues
+icon: resources/icon.png
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  pairview:
+    command: usr/bin/pairview
+    extensions: [gnome]
+    environment:
+      ELECTRON_OZONE_PLATFORM_HINT: auto
+    plugs:
+      - home
+      - removable-media
+      - network
+      - desktop
+      - desktop-legacy
+      - wayland
+      - x11
+      - opengl
+      - browser-sandbox
+
+plugs:
+  browser-sandbox:
+    interface: browser-support
+    allow-sandbox: true
+
+parts:
+  pairview:
+    plugin: nil
+    source: .
+    build-snaps:
+      - node/24/stable
+    override-build: |
+      npm ci
+      npm run build
+      mkdir -p "$CRAFT_PART_INSTALL/usr/lib/pairview-electron"
+      cp -a node_modules/electron/dist/. "$CRAFT_PART_INSTALL/usr/lib/pairview-electron/"
+      chmod 4755 "$CRAFT_PART_INSTALL/usr/lib/pairview-electron/chrome-sandbox"
+      npm prune --omit=dev
+      mkdir -p "$CRAFT_PART_INSTALL/usr/share/pairview"
+      cp -a out package.json resources node_modules "$CRAFT_PART_INSTALL/usr/share/pairview/"
+      install -Dm755 packaging/snap/pairview.launcher "$CRAFT_PART_INSTALL/usr/bin/pairview"
+      install -Dm644 resources/pairview.desktop "$CRAFT_PART_INSTALL/usr/share/applications/pairview.desktop"
+      install -Dm644 resources/app.pairview.desktop.metainfo.xml "$CRAFT_PART_INSTALL/usr/share/metainfo/app.pairview.desktop.metainfo.xml"
+      install -Dm644 resources/icon.png "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/512x512/apps/pairview.png"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/licenses/pairview/LICENSE"
+    stage-packages:
+      - ca-certificates
+      - libasound2t64
+      - libgbm1
+      - libnotify4
+      - libnss3
+      - libsecret-1-0
+      - libxss1
+      - perl
+      - shared-mime-info
+      - wl-clipboard
+      - xdg-utils

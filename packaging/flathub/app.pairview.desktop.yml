@@ -1,0 +1,52 @@
+app-id: app.pairview.desktop
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '24.08'
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node24
+command: pairview
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=home
+  - --filesystem=/media
+  - --filesystem=/mnt
+  - --filesystem=/run/media
+  - --talk-name=org.freedesktop.Notifications
+
+modules:
+  - name: pairview
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/node24/bin
+      env:
+        ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        npm_config_offline: 'true'
+        XDG_CACHE_HOME: /run/build/pairview/cache
+    build-commands:
+      - npm ci --offline
+      - npm run build
+      - npm prune --omit=dev --offline
+      - mkdir -p /app/share/pairview
+      - cp -a out package.json resources node_modules /app/share/pairview/
+      - install -Dm755 pairview.sh /app/bin/pairview
+      - install -Dm644 resources/icon.png /app/share/icons/hicolor/512x512/apps/app.pairview.desktop.png
+      - desktop-file-install --dir=/app/share/applications --set-icon=app.pairview.desktop resources/pairview.desktop
+      - mv /app/share/applications/pairview.desktop /app/share/applications/app.pairview.desktop.desktop
+      - sed -i 's#>pairview.desktop<#>app.pairview.desktop.desktop<#' resources/app.pairview.desktop.metainfo.xml
+      - install -Dm644 resources/app.pairview.desktop.metainfo.xml /app/share/metainfo/app.pairview.desktop.metainfo.xml
+      - install -Dm644 LICENSE /app/share/licenses/pairview/LICENSE
+    sources:
+      - type: git
+        url: https://github.com/LittleWhole/pairview.git
+        tag: v0.3.1
+        commit: 6e0d4382d8f6572d4521d02bbcd640d8cdfd6430
+      - generated-sources.json
+      - type: file
+        path: pairview.sh
