@@ -6,6 +6,7 @@ import { copyFilesToClipboard } from './clipboard'
 import { chooseFolder, clearRecentFolders, exportFiles, getRecentFolders, loadFolder, loadFolderMetadata, openDroppedPaths } from './library'
 import { closePreviewExtractor, registerPreviewProtocol } from './previews'
 import { getPhotoMetadata } from './metadata'
+import { checkForUpdates } from './updates'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 let mainWindow: BrowserWindow | null = null
@@ -79,6 +80,15 @@ function registerIpc(): void {
     return getPhotoMetadata(filePath)
   })
   ipcMain.handle('folders:recent', () => getRecentFolders())
+  ipcMain.handle('app:version', () => app.getVersion())
+  ipcMain.handle('updates:check', () => checkForUpdates())
+  ipcMain.handle('app:open-external', (_event, url: string) => {
+    const destination = new URL(url)
+    if (destination.protocol === 'https:' && destination.hostname === 'github.com' && destination.pathname.startsWith('/LittleWhole/pairview')) {
+      return shell.openExternal(url)
+    }
+    throw new Error('Unsupported external URL')
+  })
   ipcMain.handle('folders:clear', () => clearRecentFolders())
   ipcMain.handle('files:copy', (_event, paths: string[]) => copyFilesToClipboard(validPaths(paths)))
   ipcMain.handle('files:export', (_event, paths: string[]) => exportFiles(validPaths(paths)))

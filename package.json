@@ -1,13 +1,13 @@
 {
   "name": "pairview",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "A fast, paired RAW and JPEG photo viewer",
   "author": {
-    "name": "Pairview",
-    "email": "pairview@localhost"
+    "name": "LittleWhole",
+    "email": "dsling@umd.edu"
   },
-  "homepage": "https://pairview.local",
+  "homepage": "https://github.com/LittleWhole/pairview",
   "desktopName": "pairview",
   "main": "./out/main/index.js",
   "type": "module",
@@ -17,7 +17,7 @@
     "start": "electron-vite preview",
     "start:nix": "nix-build && ./result/bin/pairview",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/shared/photos.test.ts src/main/jpeg.test.ts",
+    "test": "tsx --test src/shared/photos.test.ts src/main/jpeg.test.ts src/main/updates.test.ts",
     "dist": "npm run build && electron-builder",
     "dist:linux": "node scripts/use-platform-sharp.mjs linux x64 && npm run build && electron-builder --linux --x64",
     "dist:linux:arm64": "node scripts/use-platform-sharp.mjs linux arm64 && npm run build && electron-builder --linux --arm64",
@@ -65,26 +65,42 @@
       "node_modules/exiftool-vendored.pl/**/*"
     ],
     "linux": {
-      "target": ["AppImage", "deb", "rpm"],
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
       "category": "Graphics",
       "icon": "resources/icon.png",
       "description": "Browse paired RAW and JPEG photos",
       "syncDesktopName": true
     },
     "mac": {
-      "target": ["dmg", "zip"],
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "category": "public.app-category.photography",
       "icon": "resources/icon.png"
     },
     "win": {
-      "target": ["nsis", "zip"],
+      "target": [
+        "nsis",
+        "zip"
+      ],
       "icon": "resources/icon.png"
     },
     "deb": {
-      "depends": ["perl", "wl-clipboard"]
+      "depends": [
+        "perl",
+        "wl-clipboard"
+      ]
     },
     "rpm": {
-      "depends": ["perl", "wl-clipboard"]
+      "depends": [
+        "perl",
+        "wl-clipboard"
+      ]
     },
     "nsis": {
       "oneClick": false,

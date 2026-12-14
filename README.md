@@ -1,6 +1,31 @@
-# Pairview
+<div align="center">
+  <img src="resources/icon.svg" width="112" height="112" alt="Pairview icon" />
 
-Pairview is a local desktop photo browser for photographers who shoot RAW+JPEG. Matching files are paired by filename and handled as one photo, while JPEGs provide fast previews and RAW files remain available for editing and export.
+  # Pairview
+
+  **A fast, local-first RAW + JPEG photo viewer for Linux, macOS, and Windows.**
+
+  <p>
+    <a href="https://github.com/LittleWhole/pairview/releases/latest"><img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-4c1c72" /></a>
+    <a href="#install"><img alt="Linux, macOS, and Windows" src="https://img.shields.io/badge/platforms-Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-555555" /></a>
+    <a href="#nix--nixos"><img alt="Nix flake ready" src="https://img.shields.io/badge/Nix-flake%20ready-5277c3?logo=nixos&logoColor=white" /></a>
+    <a href="#privacy"><img alt="Local and private" src="https://img.shields.io/badge/local%20%26%20private-100%25-4c1c72" /></a>
+  </p>
+
+  <p>
+    <a href="#features">Features</a> ·
+    <a href="#install">Install</a> ·
+    <a href="#controls">Controls</a> ·
+    <a href="#packaging">Packaging</a> ·
+    <a href="#development">Development</a>
+  </p>
+
+  **[Download the latest release](https://github.com/LittleWhole/pairview/releases/latest)**
+</div>
+
+<br />
+
+Pairview pairs matching RAW and JPEG files by filename and handles them as one photo. JPEGs provide fast previews while RAW files remain available for editing and export.
 
 ## Features
 
@@ -93,6 +118,12 @@ The packages produced by these scripts are unsigned. Windows SmartScreen and mac
 | Shift+vertical wheel | Pan horizontally |
 
 To drag files into another application, choose JPEG or RAW in the toolbar and drag a photo. With a selection active, the JPEG and RAW buttons in the selection bar provide explicit format-specific dragging and copying.
+
+## Updates and versioning
+
+Pairview uses semantic versioning and remains on major version `0` during early development. The current release is `0.1.0`.
+
+Open **About Pairview** from the top bar to see the installed version and check GitHub for a newer release. Update checks are manual, download nothing automatically, and send no photo or folder information.
 
 ## Development
 

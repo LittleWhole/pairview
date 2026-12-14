@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type
 import {
   Aperture, ArrowDownUp, Check, CheckCircle2, ChevronDown, Copy, Download, FileBox,
   FileImage, Folder as FolderIcon, FolderOpen, Grid2X2, Images, Image as ImageIcon,
-  LoaderCircle, Minus, Plus, RefreshCw, Search, X
+  Info, LoaderCircle, Minus, Plus, RefreshCw, Search, X
 } from 'lucide-react'
 import { formatBytes, pathsForFormat, sortPhotos } from '../shared/photos'
 import type { FolderResult, Photo, PhotoFormat, SortMode } from '../shared/types'
 import PhotoCard from './PhotoCard'
 import Preview from './Preview'
+import About from './About'
 
 type Filter = 'all' | 'pairs' | 'single'
 
@@ -32,6 +33,7 @@ export default function App() {
   const [toast, setToast] = useState('')
   const [exportMenu, setExportMenu] = useState(false)
   const [dropActive, setDropActive] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
   const gridRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -334,6 +336,7 @@ export default function App() {
               {query ? <button onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button> : <kbd>/</kbd>}
             </div>
           )}
+          <button className="icon-button about-button" title="About Pairview" onClick={() => setAboutOpen(true)}><Info size={17} /></button>
           <button className="button primary open-folder" onClick={() => void openFolder()} disabled={loading}>
             {loading ? <LoaderCircle size={16} className="spin" /> : <FolderOpen size={16} />}
             {folder ? 'Change folder' : 'Open folder'}
@@ -472,6 +475,8 @@ export default function App() {
           onReveal={photo => void window.pairview.revealFile(photo.jpegPath ?? photo.rawPath ?? '')}
         />
       )}
+
+      {aboutOpen && <About onClose={() => setAboutOpen(false)} />}
 
       {dropActive && (
         <div className="drop-overlay">

@@ -49,6 +49,14 @@ export interface PhotoMetadata {
   focalLength?: string
 }
 
+export interface UpdateInfo {
+  currentVersion: string
+  latestVersion: string
+  releaseUrl: string
+  updateAvailable: boolean
+  checkedAt: string
+}
+
 export interface PhotoPreview {
   photo: Photo
   width?: number
@@ -66,6 +74,9 @@ export interface PairviewApi {
   getFolderMetadata: (path: string) => Promise<FileMetadata[]>
   getPhotoMetadata: (path: string) => Promise<PhotoMetadata>
   getRecentFolders: () => Promise<string[]>
+  getVersion: () => Promise<string>
+  checkForUpdates: () => Promise<UpdateInfo>
+  openExternal: (url: string) => Promise<void>
   clearRecentFolders: () => Promise<void>
   copyFiles: (paths: string[]) => Promise<number>
   exportFiles: (paths: string[]) => Promise<number>
