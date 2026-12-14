@@ -1,4 +1,5 @@
 node_modules/
+.flatpak-builder/
 out/
 dist/
 result
