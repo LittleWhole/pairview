@@ -112,7 +112,8 @@ The packages produced by these scripts are unsigned. Windows SmartScreen and mac
 | Space or Enter | Open the active photo when no selection is active |
 | Arrow keys | Navigate the grid or carousel |
 | `/` | Focus filename search |
-| Click a preview image | Zoom into that point; click again to fit |
+| Click a preview image | Zoom into that point, up to 1000%; click again to fit |
+| Wheel over the filmstrip | Scroll carousel thumbnails horizontally |
 | Drag a zoomed image | Pan without leaving zoom |
 | Vertical or horizontal wheel | Pan a zoomed image |
 | Shift+vertical wheel | Pan horizontally |

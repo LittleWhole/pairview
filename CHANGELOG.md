@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to Pairview are documented here. The project uses semantic versioning and remains on major version `0` during early development.
+
+## [0.1.0] - 2026-12-13
+
+### Added
+
+- Automatic RAW+JPEG pairing with unpaired-file support.
+- Progressive EXIF-first thumbnails, cached WebP previews, and prioritized full-size rendering.
+- Grid search, filtering, sorting, recent folders, and native folder/photo drops.
+- Sticky multi-selection with Shift ranges and format-specific copy, export, and external drag.
+- Full-screen carousel with click-point zoom up to 1000%, drag panning, two-axis wheel panning, and a wheel-scrollable filmstrip.
+- Camera, lens, capture-time, exposure, and image-dimension details.
+- Native Nix package, Linux AppImage/DEB/RPM packages, Windows ZIP, and macOS Intel/ARM ZIPs.
+- About panel with manual GitHub update checks and semantic version comparison.
+- GitHub-ready README, project icon, packaging scripts, and automated tests.
+
+[0.1.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.0

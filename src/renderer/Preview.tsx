@@ -98,7 +98,7 @@ export default function Preview({ photos, index, onChange, onClose, onCopy, onRe
   }
 
   const zoomOut = () => {
-    const nextScale = Math.max(1, scale - 0.5)
+    const nextScale = Math.max(1, scale / 1.5)
     setScale(nextScale)
     if (nextScale === 1) resetZoom()
   }
@@ -140,6 +140,16 @@ export default function Preview({ photos, index, onChange, onClose, onCopy, onRe
       deltaY = 0
     }
     setPan(current => ({ x: current.x - deltaX * unit, y: current.y - deltaY * unit }))
+  }
+
+  const filmstripWheel = (event: WheelEvent<HTMLDivElement>) => {
+    const strip = filmstrip.current
+    if (!strip) return
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+    if (!delta) return
+    event.preventDefault()
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1
+    strip.scrollLeft += delta * unit
   }
 
   const dimensions = metadata?.width && metadata.height
@@ -204,7 +214,7 @@ export default function Preview({ photos, index, onChange, onClose, onCopy, onRe
           <div className="zoom-controls">
             <button className="icon-button" title="Zoom out" disabled={scale <= 1} onClick={zoomOut}><Minus size={17} /></button>
             <span>{Math.round(scale * 100)}%</span>
-            <button className="icon-button" title="Zoom in" disabled={scale >= 3} onClick={() => setScale(value => Math.min(3, value + 0.5))}><Plus size={17} /></button>
+            <button className="icon-button" title="Zoom in" disabled={scale >= 10} onClick={() => setScale(value => Math.min(10, value * 1.5))}><Plus size={17} /></button>
           </div>
         </div>
         <button className="preview-nav next" title="Next photo" disabled={index === photos.length - 1} onClick={() => onChange(index + 1)}><ChevronRight size={28} /></button>
@@ -249,7 +259,7 @@ export default function Preview({ photos, index, onChange, onClose, onCopy, onRe
         )}
       </div>
 
-      <div className="filmstrip" ref={filmstrip}>
+      <div className="filmstrip" ref={filmstrip} onWheel={filmstripWheel}>
         {photos.map((item, itemIndex) => (
           <button
             key={item.id}
