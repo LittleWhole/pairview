@@ -1,4 +1,4 @@
-import { app, net } from 'electron'
+import { app } from 'electron'
 import type { UpdateInfo } from '../shared/types'
 import { isNewerVersion } from '../shared/versions'
 
@@ -6,9 +6,9 @@ const releaseUrl = 'https://github.com/LittleWhole/pairview/releases/latest'
 
 export async function checkForUpdates(): Promise<UpdateInfo> {
   const currentVersion = app.getVersion()
-  const response = await net.fetch(releaseUrl, {
+  const response = await fetch(releaseUrl, {
     method: 'HEAD',
-    redirect: 'manual',
+    redirect: 'follow',
     headers: { 'User-Agent': `Pairview/${currentVersion}` },
     signal: AbortSignal.timeout(8000)
   })

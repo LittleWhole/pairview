@@ -2,6 +2,12 @@
 
 All notable changes to Pairview are documented here. The project uses semantic versioning and remains on major version `0` during early development.
 
+## [0.1.2] - 2026-12-14
+
+### Fixed
+
+- Update checks now use Node's standards-compliant redirect handling, including the final release URL on every supported Electron version.
+
 ## [0.1.1] - 2026-12-13
 
 ### Added
@@ -27,5 +33,6 @@ All notable changes to Pairview are documented here. The project uses semantic v
 - About panel with manual GitHub update checks and semantic version comparison.
 - GitHub-ready README, project icon, packaging scripts, and automated tests.
 
+[0.1.2]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.2
 [0.1.1]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.1
 [0.1.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.0
