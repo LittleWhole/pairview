@@ -2,9 +2,10 @@
 Type=Application
 Name=Pairview
 Comment=Browse paired RAW and JPEG photos
-Exec=pairview
+Exec=pairview %F
 Icon=pairview
 Terminal=false
 Categories=Graphics;Photography;
 Keywords=RAW;JPEG;Photography;Viewer;
+MimeType=image/jpeg;image/jpg;image/x-raw;image/x-dng;image/x-adobe-dng;image/x-fuji-raf;image/x-nikon-nef;image/x-nikon-nrw;image/x-canon-cr2;image/x-canon-cr3;image/x-canon-crw;image/x-olympus-orf;image/x-panasonic-rw2;image/x-panasonic-raw;image/x-sony-arw;image/x-pentax-pef;image/x-sigma-x3f;
 StartupNotify=true

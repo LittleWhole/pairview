@@ -77,7 +77,7 @@ export default function PhotoCard({ photo, selected, active, onClick, onOpen, on
         ) : (
           <img
             className={`photo-image${loaded ? ' loaded' : ''}`}
-            src={previewUrl(photo, 560)}
+            src={previewUrl(photo, 480)}
             alt={photo.baseName}
             loading="lazy"
             decoding="async"

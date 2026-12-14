@@ -268,7 +268,7 @@ export default function Preview({ photos, index, onChange, onClose, onCopy, onRe
             onClick={() => onChange(itemIndex)}
             title={item.baseName}
           >
-            <img src={previewUrl(item, 240)} alt="" loading="lazy" draggable={false} />
+            <img src={instantUrl(item)} alt="" loading="lazy" draggable={false} />
           </button>
         ))}
       </div>

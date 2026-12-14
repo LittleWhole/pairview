@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
-import type { FolderResult, PairviewApi, PhotoFormat } from '../shared/types'
+import type { DropResult, FolderResult, PairviewApi, PhotoFormat } from '../shared/types'
 
 const api: PairviewApi = {
   openFolder: () => ipcRenderer.invoke('folder:open'),
@@ -12,6 +12,12 @@ const api: PairviewApi = {
   getVersion: () => ipcRenderer.invoke('app:version'),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
   openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
+  getInitialOpen: () => ipcRenderer.invoke('app:initial-open'),
+  onOpenPaths: callback => {
+    const listener = (_event: Electron.IpcRendererEvent, result: DropResult) => callback(result)
+    ipcRenderer.on('app:open-paths', listener)
+    return () => ipcRenderer.removeListener('app:open-paths', listener)
+  },
   clearRecentFolders: () => ipcRenderer.invoke('folders:clear'),
   copyFiles: (paths: string[]) => ipcRenderer.invoke('files:copy', paths),
   exportFiles: (paths: string[]) => ipcRenderer.invoke('files:export', paths),

@@ -5,7 +5,7 @@ import {
   Info, LoaderCircle, Minus, Plus, RefreshCw, Search, X
 } from 'lucide-react'
 import { formatBytes, pathsForFormat, sortPhotos } from '../shared/photos'
-import type { FolderResult, Photo, PhotoFormat, SortMode } from '../shared/types'
+import type { DropResult, FolderResult, Photo, PhotoFormat, SortMode } from '../shared/types'
 import PhotoCard from './PhotoCard'
 import Preview from './Preview'
 import About from './About'
@@ -56,6 +56,14 @@ export default function App() {
     setError('')
   }, [])
 
+  const applyOpenResult = useCallback((result: DropResult) => {
+    applyFolder(result.folder)
+    if (result.photoId) {
+      setActiveId(result.photoId)
+      setPreviewIndex(sortPhotos(result.folder.photos, sort).findIndex(photo => photo.id === result.photoId))
+    }
+  }, [applyFolder, sort])
+
   const loadFolder = useCallback(async (path: string) => {
     setLoading(true)
     try {
@@ -91,12 +99,8 @@ export default function App() {
     try {
       const result = await window.pairview.openDroppedPaths(paths)
       if (!result) return
-      applyFolder(result.folder)
+      applyOpenResult(result)
       setRecentFolders(await window.pairview.getRecentFolders())
-      if (result.photoId) {
-        setActiveId(result.photoId)
-        setPreviewIndex(sortPhotos(result.folder.photos, sort).findIndex(photo => photo.id === result.photoId))
-      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not open the dropped files.')
     } finally {
@@ -110,6 +114,16 @@ export default function App() {
       if (toastTimer.current) clearTimeout(toastTimer.current)
     }
   }, [])
+
+  useEffect(() => {
+    void window.pairview.getInitialOpen().then(result => {
+      if (result) applyOpenResult(result)
+    }).catch(reason => setError(reason instanceof Error ? reason.message : 'Could not open the requested photo.'))
+    return window.pairview.onOpenPaths(result => {
+      applyOpenResult(result)
+      void window.pairview.getRecentFolders().then(setRecentFolders)
+    })
+  }, [applyOpenResult])
 
   useEffect(() => {
     const folderPath = folder?.path

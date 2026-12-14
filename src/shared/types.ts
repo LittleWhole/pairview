@@ -77,6 +77,8 @@ export interface PairviewApi {
   getVersion: () => Promise<string>
   checkForUpdates: () => Promise<UpdateInfo>
   openExternal: (url: string) => Promise<void>
+  getInitialOpen: () => Promise<DropResult | null>
+  onOpenPaths: (callback: (result: DropResult) => void) => () => void
   clearRecentFolders: () => Promise<void>
   copyFiles: (paths: string[]) => Promise<number>
   exportFiles: (paths: string[]) => Promise<number>

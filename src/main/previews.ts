@@ -4,11 +4,16 @@ import { createHash } from 'node:crypto'
 import { constants, promises as fs } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import sharp from 'sharp'
 import { extractJpegExifThumbnail } from './jpeg'
 
 const pending = new Map<string, Promise<string>>()
 const cacheDirectory = () => path.join(app.getPath('userData'), 'preview-cache')
+let sharpModule: Promise<typeof import('sharp')> | undefined
+
+function loadSharp() {
+  sharpModule ??= import('sharp')
+  return sharpModule
+}
 
 function createLimiter(limit: number) {
   let active = 0
@@ -69,6 +74,7 @@ async function makePreview(sourcePath: string, raw: boolean, width: number): Pro
         await fs.mkdir(cacheDirectory(), { recursive: true })
         const input = raw ? await sourceForRaw(sourcePath) : sourcePath
         const temporary = `${target}-${process.pid}-${Date.now()}.tmp`
+        const sharp = (await loadSharp()).default
         await sharp(input, { limitInputPixels: false, sequentialRead: true })
           .rotate()
           .resize({

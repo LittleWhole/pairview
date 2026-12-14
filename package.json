@@ -1,6 +1,6 @@
 {
   "name": "pairview",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "description": "A fast, paired RAW and JPEG photo viewer",
   "author": {
@@ -17,7 +17,7 @@
     "start": "electron-vite preview",
     "start:nix": "nix-build && ./result/bin/pairview",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/shared/photos.test.ts src/main/jpeg.test.ts src/main/updates.test.ts",
+    "test": "tsx --test src/shared/photos.test.ts src/shared/file-args.test.ts src/main/jpeg.test.ts src/main/updates.test.ts",
     "dist": "npm run build && electron-builder",
     "dist:linux": "node scripts/use-platform-sharp.mjs linux x64 && npm run build && electron-builder --linux --x64",
     "dist:linux:arm64": "node scripts/use-platform-sharp.mjs linux arm64 && npm run build && electron-builder --linux --arm64",
@@ -33,9 +33,6 @@
   },
   "dependencies": {
     "exiftool-vendored": "^39.5.0",
-    "lucide-react": "^0.577.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
@@ -46,6 +43,9 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.8.0",
     "electron-vite": "^5.0.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.1"
@@ -55,6 +55,51 @@
     "productName": "Pairview",
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
     "npmRebuild": false,
+    "fileAssociations": [
+      {
+        "name": "RAW and JPEG photos",
+        "description": "Open with Pairview",
+        "role": "Viewer",
+        "rank": "Default",
+        "ext": [
+          "jpg",
+          "jpeg",
+          "jpe",
+          "jfif",
+          "raf",
+          "nef",
+          "nrw",
+          "cr2",
+          "cr3",
+          "crw",
+          "orf",
+          "rw2",
+          "rwl",
+          "rwz",
+          "arw",
+          "sr2",
+          "srf",
+          "srw",
+          "dng",
+          "gpr",
+          "pef",
+          "x3f",
+          "iiq",
+          "3fr",
+          "ari",
+          "bay",
+          "dcr",
+          "erf",
+          "fff",
+          "kdc",
+          "mef",
+          "mos",
+          "mrw",
+          "ptx",
+          "raw"
+        ]
+      }
+    ],
     "files": [
       "out/**/*",
       "resources/**/*",
@@ -75,7 +120,26 @@
       "category": "Graphics",
       "icon": "resources/icon.png",
       "description": "Browse paired RAW and JPEG photos",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "mimeTypes": [
+        "image/jpeg",
+        "image/jpg",
+        "image/x-raw",
+        "image/x-dng",
+        "image/x-adobe-dng",
+        "image/x-fuji-raf",
+        "image/x-nikon-nef",
+        "image/x-nikon-nrw",
+        "image/x-canon-cr2",
+        "image/x-canon-cr3",
+        "image/x-canon-crw",
+        "image/x-olympus-orf",
+        "image/x-panasonic-rw2",
+        "image/x-panasonic-raw",
+        "image/x-sony-arw",
+        "image/x-pentax-pef",
+        "image/x-sigma-x3f"
+      ]
     },
     "mac": {
       "target": [
@@ -106,6 +170,7 @@
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": true,
       "allowToChangeInstallationDirectory": true,
       "warningsAsErrors": false
     }

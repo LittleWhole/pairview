@@ -1,7 +1,8 @@
 import { app, BrowserWindow, ipcMain, Menu, protocol, shell } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { FolderResult, PhotoFormat } from '../shared/types'
+import type { DropResult, FolderResult, PhotoFormat } from '../shared/types'
+import { photoPathsFromArguments } from '../shared/file-args'
 import { copyFilesToClipboard } from './clipboard'
 import { chooseFolder, clearRecentFolders, exportFiles, getRecentFolders, loadFolder, loadFolderMetadata, openDroppedPaths } from './library'
 import { closePreviewExtractor, registerPreviewProtocol } from './previews'
@@ -11,6 +12,8 @@ import { checkForUpdates } from './updates'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 let mainWindow: BrowserWindow | null = null
 let currentFolder: FolderResult | null = null
+let initialOpen: DropResult | null = null
+const pendingExternalPaths = photoPathsFromArguments(process.argv)
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -34,7 +37,9 @@ function createWindow(): void {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
-      webSecurity: true
+      webSecurity: true,
+      spellcheck: false,
+      v8CacheOptions: 'bypassHeatCheck'
     }
   })
 
@@ -57,6 +62,22 @@ function validPaths(paths: unknown): string[] {
 function sendCommand(command: string, photoId?: string): void {
   mainWindow?.webContents.send('menu:command', command, photoId)
 }
+
+async function openExternalPaths(paths: string[]): Promise<void> {
+  const result = await openDroppedPaths(paths)
+  if (!result) return
+  currentFolder = result.folder
+  if (mainWindow && !mainWindow.webContents.isLoading()) {
+    mainWindow.webContents.send('app:open-paths', result)
+  } else {
+    initialOpen = result
+  }
+}
+
+app.on('open-file', (event, filePath) => {
+  event.preventDefault()
+  void openExternalPaths([filePath])
+})
 
 function registerIpc(): void {
   ipcMain.handle('folder:open', async () => {
@@ -81,6 +102,11 @@ function registerIpc(): void {
   })
   ipcMain.handle('folders:recent', () => getRecentFolders())
   ipcMain.handle('app:version', () => app.getVersion())
+  ipcMain.handle('app:initial-open', () => {
+    const result = initialOpen
+    initialOpen = null
+    return result
+  })
   ipcMain.handle('updates:check', () => checkForUpdates())
   ipcMain.handle('app:open-external', (_event, url: string) => {
     const destination = new URL(url)
@@ -135,14 +161,17 @@ const hasLock = app.requestSingleInstanceLock()
 if (!hasLock) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_event, commandLine) => {
     if (mainWindow?.isMinimized()) mainWindow.restore()
     mainWindow?.focus()
+    const paths = photoPathsFromArguments(commandLine)
+    if (paths.length) void openExternalPaths(paths)
   })
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     registerPreviewProtocol()
     registerIpc()
+    if (pendingExternalPaths.length) await openExternalPaths(pendingExternalPaths)
     createWindow()
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow()

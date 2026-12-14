@@ -2,6 +2,25 @@
 
 All notable changes to Pairview are documented here. The project uses semantic versioning and remains on major version `0` during early development.
 
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- JPEG and RAW file associations for Linux, Windows, and macOS.
+- Open-with command-line handling and macOS open-file events.
+- Open-with argument parsing tests.
+
+### Changed
+
+- Deferred native image-library startup until a generated preview is needed.
+- Reused instant EXIF thumbnails in the filmstrip instead of rendering separate 240-pixel images.
+- Reduced grid working thumbnails to 480 pixels and skipped offscreen rendering work.
+- Removed renderer-only packages from production dependencies.
+
+### Fixed
+
+- Folder titles and search controls now use separate header columns and cannot overlap.
+
 ## [0.1.2] - 2026-12-14
 
 ### Fixed
@@ -33,6 +52,7 @@ All notable changes to Pairview are documented here. The project uses semantic v
 - About panel with manual GitHub update checks and semantic version comparison.
 - GitHub-ready README, project icon, packaging scripts, and automated tests.
 
+[0.2.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.2.0
 [0.1.2]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.2
 [0.1.1]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.1
 [0.1.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.0
