@@ -31,10 +31,12 @@ async function output(relative, content) {
 }
 
 await output('homebrew/pairview.rb', `cask "pairview" do
-  version "${version}"
-  sha256 arm: "${hashes.macArm}", intel: "${hashes.macX64}"
-
   arch arm: "arm64", intel: "x64"
+
+  version "${version}"
+  sha256 arm:   "${hashes.macArm}",
+         intel: "${hashes.macX64}"
+
   url "https://github.com/LittleWhole/pairview/releases/download/v#{version}/Pairview-#{version}-mac-#{arch}.zip"
   name "Pairview"
   desc "Local-first RAW, JPEG, and general image viewer"
@@ -46,7 +48,7 @@ await output('homebrew/pairview.rb', `cask "pairview" do
 
   zap trash: [
     "~/Library/Application Support/pairview",
-    "~/Library/Preferences/app.pairview.desktop.plist"
+    "~/Library/Preferences/app.pairview.desktop.plist",
   ]
 end
 `)
@@ -101,7 +103,7 @@ NestedInstallerType: portable
 NestedInstallerFiles:
   - RelativeFilePath: Pairview.exe
     PortableCommandAlias: pairview
-ReleaseDate: 2026-12-14
+ReleaseDate: '2026-12-14'
 Installers:
   - Architecture: x64
     InstallerUrl: ${release}/${files.winX64}

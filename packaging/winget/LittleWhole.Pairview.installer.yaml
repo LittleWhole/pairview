@@ -5,7 +5,7 @@ NestedInstallerType: portable
 NestedInstallerFiles:
   - RelativeFilePath: Pairview.exe
     PortableCommandAlias: pairview
-ReleaseDate: 2026-12-14
+ReleaseDate: '2026-12-14'
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/LittleWhole/pairview/releases/download/v0.3.1/Pairview-0.3.1-win-x64.zip
