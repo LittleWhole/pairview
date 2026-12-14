@@ -10,6 +10,7 @@
 buildNpmPackage rec {
   pname = "pairview";
   version = "0.3.1";
+  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "LittleWhole";
