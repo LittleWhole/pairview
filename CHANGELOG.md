@@ -2,6 +2,17 @@
 
 All notable changes to Pairview are documented here. The project uses semantic versioning and remains on major version `0` during early development.
 
+## [0.1.1] - 2026-12-13
+
+### Added
+
+- Linux ARM64 AppImage, DEB, and RPM packages.
+- Windows ARM64 ZIP package.
+
+### Fixed
+
+- Update checks now use GitHub's lightweight latest-release redirect instead of the rate-limited API endpoint.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
@@ -16,4 +27,5 @@ All notable changes to Pairview are documented here. The project uses semantic v
 - About panel with manual GitHub update checks and semantic version comparison.
 - GitHub-ready README, project icon, packaging scripts, and automated tests.
 
+[0.1.1]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.1
 [0.1.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.1.0

@@ -1,6 +1,6 @@
 {
   "name": "pairview",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "A fast, paired RAW and JPEG photo viewer",
   "author": {
@@ -21,9 +21,11 @@
     "dist": "npm run build && electron-builder",
     "dist:linux": "node scripts/use-platform-sharp.mjs linux x64 && npm run build && electron-builder --linux --x64",
     "dist:linux:arm64": "node scripts/use-platform-sharp.mjs linux arm64 && npm run build && electron-builder --linux --arm64",
+    "dist:linux:arm64:nix": "nix-shell -p fpm rpm --run 'USE_SYSTEM_FPM=true npm run dist:linux:arm64'",
     "dist:linux:nix": "nix-shell -p fpm rpm --run 'USE_SYSTEM_FPM=true npm run dist:linux'",
     "dist:win": "node scripts/use-platform-sharp.mjs win32 x64 && npm run build && electron-builder --win --x64",
     "dist:win:arm64": "node scripts/use-platform-sharp.mjs win32 arm64 && npm run build && electron-builder --win --arm64",
+    "dist:win:arm64:nix": "node scripts/use-platform-sharp.mjs win32 arm64 && npm run build && electron-builder --win zip --arm64",
     "dist:win:nix": "node scripts/use-platform-sharp.mjs win32 x64 && npm run build && electron-builder --win zip --x64",
     "dist:mac": "node scripts/use-platform-sharp.mjs darwin x64 && npm run build && electron-builder --mac --x64 && node scripts/use-platform-sharp.mjs darwin arm64 && electron-builder --mac --arm64",
     "dist:mac:zip": "node scripts/use-platform-sharp.mjs darwin x64 && npm run build && electron-builder --mac zip --x64 && node scripts/use-platform-sharp.mjs darwin arm64 && electron-builder --mac zip --arm64",
