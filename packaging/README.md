@@ -75,6 +75,7 @@ Regenerate npm sources whenever `package-lock.json` changes:
 
 ```sh
 flatpak-node-generator npm package-lock.json -o packaging/flathub/generated-sources.json
+node scripts/complete-flatpak-sources.mjs
 ```
 
 Submit these files to a new Flathub repository following https://github.com/flathub/flathub/wiki/App-Submission.

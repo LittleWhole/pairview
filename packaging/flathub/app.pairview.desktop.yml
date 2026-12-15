@@ -38,6 +38,9 @@ modules:
       env:
         ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
         npm_config_offline: 'true'
+        npm_config_cache: /run/build/pairview/flatpak-node/npm-cache
+        npm_config_audit: 'false'
+        npm_config_fund: 'false'
         XDG_CACHE_HOME: /run/build/pairview/cache
     build-commands:
       - npm ci --offline
