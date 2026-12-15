@@ -48,31 +48,73 @@ jobs:
 
   macos:
     runs-on: macos-latest
+    strategy:
+      matrix:
+        arch: [x64, arm64]
+    env:
+      HAS_CERTIFICATE: ${{ secrets.CSC_LINK != '' }}
+    outputs:
+      notarized: ${{ steps.gatekeeper.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run dist:mac
+      - name: Prepare macOS build
+        run: |
+          npm ci
+          node scripts/use-platform-sharp.mjs darwin ${{ matrix.arch }}
+          npm run build
+      - name: Sign Pairview ad hoc
+        if: env.HAS_CERTIFICATE != 'true'
+        run: npm run pack:mac:adhoc -- --${{ matrix.arch }}
+      - name: Sign and notarize Pairview
+        if: env.HAS_CERTIFICATE == 'true'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          : "${CSC_KEY_PASSWORD:?Missing certificate password}"
+          : "${APPLE_ID:?Missing Apple ID}"
+          : "${APPLE_APP_SPECIFIC_PASSWORD:?Missing app-specific password}"
+          : "${APPLE_TEAM_ID:?Missing Apple team ID}"
+          ./node_modules/.bin/electron-builder --mac --${{ matrix.arch }} --publish never -c.mac.forceCodeSigning=true
+      - name: Verify the app from the Homebrew ZIP
+        run: |
+          ditto -x -k dist/Pairview-*-mac-${{ matrix.arch }}.zip "$RUNNER_TEMP/homebrew"
+          app="$RUNNER_TEMP/homebrew/Pairview.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+      - name: Verify notarization and Gatekeeper approval
+        id: gatekeeper
+        if: env.HAS_CERTIFICATE == 'true'
+        run: |
+          app="$RUNNER_TEMP/homebrew/Pairview.app"
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=4 "$app"
       - uses: actions/upload-artifact@v4
         with:
-          name: macos
+          name: macos-${{ matrix.arch }}
           path: dist/Pairview-*
+          if-no-files-found: error
 
   publish:
     if: startsWith(github.ref, 'refs/tags/')
     needs: [linux, windows, macos]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          path: artifacts
+          path: dist
           merge-multiple: true
       - name: Upload release assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          node scripts/generate-repository-manifests.mjs --homebrew-only ${{ needs.macos.outputs.notarized == 'true' && '--notarized' || '' }}
           gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --generate-notes --latest
-          gh release upload "$GITHUB_REF_NAME" artifacts/Pairview-* --clobber
+          gh release upload "$GITHUB_REF_NAME" dist/Pairview-* packaging/homebrew/pairview.rb --clobber

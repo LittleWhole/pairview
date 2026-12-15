@@ -33,13 +33,13 @@ nix profile install github:LittleWhole/pairview
 
 ## Homebrew Cask
 
-Submit `homebrew/pairview.rb` as `Casks/p/pairview.rb` to Homebrew/homebrew-cask. Before submission, run:
+Use the `pairview.rb` attached to the GitHub release. Copy it to `packaging/homebrew/pairview.rb` and publish the same file to your tap. Keep ad hoc releases in your own tap. For notarized releases eligible for Homebrew/homebrew-cask, submit it as `Casks/p/pairview.rb`. Before submission, run:
 
 ```sh
 brew audit --cask --online --strict packaging/homebrew/pairview.rb
 ```
 
-The cask downloads separate Intel and Apple Silicon ZIPs and verifies their hashes.
+The cask pins separate Intel and Apple Silicon ZIPs. To regenerate it, download both verified release ZIPs into `dist/` at the matching version and run `npm run manifests -- --homebrew-only`. Append `--notarized` only if both ZIPs passed notarization checks. Do not substitute locally built ZIPs: signing changes the checksums. Use a new version when replacing an unsigned release so installed casks can upgrade.
 
 ## Scoop
 
@@ -92,4 +92,12 @@ Review removable-media and browser-sandbox permissions with `snap review` before
 
 ## Signing
 
-The release workflow respects Electron Builder's standard signing environment variables. Configure Windows and Apple signing credentials as GitHub secrets before requiring signed installers. Do not commit certificates or passwords.
+With no Apple credentials, the **Release** workflow signs both Mac builds ad hoc and verifies the app inside each ZIP. This requires no paid account. Users may still need to approve the first launch because Apple hasn't verified the developer.
+
+For Developer ID signing and notarization, configure these GitHub Actions secrets:
+
+- `CSC_LINK`: base64-encoded password-protected `.p12` containing the **Developer ID Application** certificate and its private key.
+- `CSC_KEY_PASSWORD`: export password for that `.p12`.
+- `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`: Apple notarization credentials for the signing team.
+
+With `CSC_LINK` configured, missing credentials or failed signature, stapled ticket, or Gatekeeper checks on either extracted ZIP stop publication. Run **Release** manually on a branch to check both architectures without publishing a tag.

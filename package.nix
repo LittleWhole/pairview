@@ -8,7 +8,7 @@
 
 buildNpmPackage rec {
   pname = "pairview";
-  version = "0.3.1";
+  version = "0.3.2";
   __structuredAttrs = true;
 
   src = lib.cleanSourceWith {
@@ -18,7 +18,7 @@ buildNpmPackage rec {
       in !(builtins.elem base [ "node_modules" "release" "dist" ".git" ]);
   };
 
-  npmDepsHash = "sha256-wjJKYGfgwCqyV8zm9jUiYw5dSNRIlNLQnkO7II/YR6I=";
+  npmDepsHash = "sha256-sc40QxIsfBkPnUmcAQlkOBOXFIea8TvfK3nOCkHWft0=";
   ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
   nativeBuildInputs = [ makeWrapper ];
 

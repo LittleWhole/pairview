@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { promises as fs } from 'node:fs'
+import { createReadStream, promises as fs } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -7,9 +7,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'))
 const version = pkg.version
 const release = `https://github.com/LittleWhole/pairview/releases/download/v${version}`
-const files = {
+const homebrewOnly = process.argv.includes('--homebrew-only')
+const macFiles = {
   macX64: `Pairview-${version}-mac-x64.zip`,
-  macArm: `Pairview-${version}-mac-arm64.zip`,
+  macArm: `Pairview-${version}-mac-arm64.zip`
+}
+const files = homebrewOnly ? macFiles : {
+  ...macFiles,
   winX64: `Pairview-${version}-win-x64.zip`,
   winArm: `Pairview-${version}-win-arm64.zip`,
   debX64: `Pairview-${version}-linux-amd64.deb`,
@@ -17,12 +21,12 @@ const files = {
 }
 
 async function hash(file) {
-  const data = await fs.readFile(path.join(root, 'dist', file))
-  return createHash('sha256').update(data).digest('hex')
+  const digest = createHash('sha256')
+  for await (const chunk of createReadStream(path.join(root, 'dist', file))) digest.update(chunk)
+  return digest.digest('hex')
 }
 
 const hashes = Object.fromEntries(await Promise.all(Object.entries(files).map(async ([key, file]) => [key, await hash(file)])))
-const licenseHash = createHash('sha256').update(await fs.readFile(path.join(root, 'LICENSE'))).digest('hex')
 
 async function output(relative, content) {
   const target = path.join(root, 'packaging', relative)
@@ -43,9 +47,14 @@ await output('homebrew/pairview.rb', `cask "pairview" do
   homepage "https://github.com/LittleWhole/pairview"
 
   app "Pairview.app"
-
-  caveats "Pairview is currently unsigned and not notarized."
-
+${process.argv.includes('--notarized') ? '' : `
+  caveats <<~EOS
+    Pairview is not notarized by Apple. If macOS cannot verify the developer
+    and you trust this release, try opening Pairview, then choose Open Anyway
+    in System Settings > Privacy & Security.
+    If macOS reports damage, see https://github.com/LittleWhole/pairview#install
+  EOS
+`}
   zap trash: [
     "~/Library/Application Support/pairview",
     "~/Library/Preferences/app.pairview.desktop.plist",
@@ -53,6 +62,9 @@ await output('homebrew/pairview.rb', `cask "pairview" do
 end
 `)
 
+if (homebrewOnly) process.exit(0)
+
+const licenseHash = createHash('sha256').update(await fs.readFile(path.join(root, 'LICENSE'))).digest('hex')
 const scoop = {
   version,
   description: 'Local-first RAW, JPEG, and general image viewer',

@@ -1,6 +1,6 @@
 {
   "name": "pairview",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "license": "MIT",
   "description": "A fast, paired RAW and JPEG photo viewer",
@@ -30,6 +30,7 @@
     "dist:win:nix": "node scripts/use-platform-sharp.mjs win32 x64 && npm run build && electron-builder --win zip --x64",
     "dist:mac": "node scripts/use-platform-sharp.mjs darwin x64 && npm run build && electron-builder --mac --x64 && node scripts/use-platform-sharp.mjs darwin arm64 && electron-builder --mac --arm64",
     "dist:mac:zip": "node scripts/use-platform-sharp.mjs darwin x64 && npm run build && electron-builder --mac zip --x64 && node scripts/use-platform-sharp.mjs darwin arm64 && electron-builder --mac zip --arm64",
+    "pack:mac:adhoc": "electron-builder --mac --publish never -c.mac.identity=- -c.mac.timestamp=none -c.mac.notarize=false -c.mac.forceCodeSigning=true",
     "nix": "nix-build",
     "manifests": "node scripts/generate-repository-manifests.mjs",
     "validate:snap": "node scripts/validate-snapcraft.mjs"

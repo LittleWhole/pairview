@@ -2,6 +2,12 @@
 
 All notable changes to Pairview are documented here. The project uses semantic versioning and remains on major version `0` during early development.
 
+## [0.3.2] - 2026-12-15
+
+### Fixed
+
+- Both Intel and Apple Silicon Homebrew ZIPs now include a signed app. Builds without an Apple Developer ID use ad hoc signing and may require first-launch approval.
+
 ## [0.3.1] - 2026-12-14
 
 ### Added
@@ -80,6 +86,7 @@ All notable changes to Pairview are documented here. The project uses semantic v
 - About panel with manual GitHub update checks and semantic version comparison.
 - GitHub-ready README, project icon, packaging scripts, and automated tests.
 
+[0.3.2]: https://github.com/LittleWhole/pairview/releases/tag/v0.3.2
 [0.3.1]: https://github.com/LittleWhole/pairview/releases/tag/v0.3.1
 [0.3.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.3.0
 [0.2.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.2.0
