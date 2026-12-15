@@ -46,7 +46,8 @@ modules:
       - npm ci --offline
       - npm run build
       - npm prune --omit=dev --offline
-      - mkdir -p /app/share/pairview
+      - mkdir -p /app/share/pairview /app/lib/pairview-electron
+      - cp -a electron/. /app/lib/pairview-electron/
       - cp -a out package.json resources node_modules /app/share/pairview/
       - install -Dm755 pairview.sh /app/bin/pairview
       - install -Dm644 resources/icon.png /app/share/icons/hicolor/512x512/apps/app.pairview.desktop.png
@@ -56,6 +57,18 @@ modules:
       - install -Dm644 resources/app.pairview.desktop.metainfo.xml /app/share/metainfo/app.pairview.desktop.metainfo.xml
       - install -Dm644 LICENSE /app/share/licenses/pairview/LICENSE
     sources:
+      - type: archive
+        url: https://github.com/electron/electron/releases/download/v45.7.0/electron-v45.7.0-linux-x64.zip
+        sha256: 12d485d751fd7b301898d7186704f8826e639d9d246be12edc7f3bb0090e768d
+        dest: electron
+        strip-components: 0
+        only-arches: [x86_64]
+      - type: archive
+        url: https://github.com/electron/electron/releases/download/v45.7.0/electron-v45.7.0-linux-arm64.zip
+        sha256: 34f0aa414768e9703a00dc64fcd9e318ed4a65fa182e4ccac5e6b2e86c1121a8
+        dest: electron
+        strip-components: 0
+        only-arches: [aarch64]
       - type: git
         url: https://github.com/LittleWhole/pairview.git
         tag: v0.3.1
