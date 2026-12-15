@@ -73,13 +73,17 @@ const scoop = {
 }
 await output('scoop/pairview.json', `${JSON.stringify(scoop, null, 2)}\n`)
 
-await output('winget/LittleWhole.Pairview.yaml', `PackageIdentifier: LittleWhole.Pairview
+await output('winget/LittleWhole.Pairview.yaml', `# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.9.0.schema.json
+
+PackageIdentifier: LittleWhole.Pairview
 PackageVersion: ${version}
 DefaultLocale: en-US
 ManifestType: version
 ManifestVersion: 1.9.0
 `)
-await output('winget/LittleWhole.Pairview.locale.en-US.yaml', `PackageIdentifier: LittleWhole.Pairview
+await output('winget/LittleWhole.Pairview.locale.en-US.yaml', `# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+
+PackageIdentifier: LittleWhole.Pairview
 PackageVersion: ${version}
 PackageLocale: en-US
 Publisher: LittleWhole
@@ -96,7 +100,9 @@ ReleaseNotesUrl: https://github.com/LittleWhole/pairview/releases/tag/v${version
 ManifestType: defaultLocale
 ManifestVersion: 1.9.0
 `)
-await output('winget/LittleWhole.Pairview.installer.yaml', `PackageIdentifier: LittleWhole.Pairview
+await output('winget/LittleWhole.Pairview.installer.yaml', `# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+
+PackageIdentifier: LittleWhole.Pairview
 PackageVersion: ${version}
 InstallerType: zip
 NestedInstallerType: portable
