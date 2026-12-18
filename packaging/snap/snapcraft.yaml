@@ -1,6 +1,6 @@
 name: pairview
 base: core24
-version: '0.3.1'
+version: '0.4.0'
 summary: Local-first RAW, JPEG, and general image viewer
 description: |
   Pairview pairs RAW and JPEG files by filename and handles them as one photo.

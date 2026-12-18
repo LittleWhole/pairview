@@ -31,6 +31,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.4.0" date="2026-12-17">
+      <url type="details">https://github.com/LittleWhole/pairview/releases/tag/v0.4.0</url>
+    </release>
     <release version="0.3.2" date="2026-12-15">
       <url type="details">https://github.com/LittleWhole/pairview/releases/tag/v0.3.2</url>
     </release>

@@ -1,6 +1,6 @@
 {
   "name": "pairview",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "description": "A fast, paired RAW and JPEG photo viewer",

@@ -2,6 +2,19 @@
 
 All notable changes to Pairview are documented here. The project uses semantic versioning and remains on major version `0` during early development.
 
+## [0.4.0] - 2026-12-17
+
+### Added
+
+- Preview settings for click magnification and repeated clicks up to 1000%, followed by a click to fit.
+- Ctrl/Cmd plus and minus zoom the preview photo instead of the whole window.
+- Right-click a preview or filmstrip thumbnail to copy its JPEG, RAW, or standalone image.
+- Unavailable folders are dimmed in Recents. If a drive disconnects or access is denied, Pairview explains how to reconnect or choose another folder.
+
+### Changed
+
+- Pairview uses the same Inter typeface on macOS, Linux, and Windows, even when Inter isn't installed.
+
 ## [0.3.2] - 2026-12-15
 
 ### Fixed
@@ -86,6 +99,7 @@ All notable changes to Pairview are documented here. The project uses semantic v
 - About panel with manual GitHub update checks and semantic version comparison.
 - GitHub-ready README, project icon, packaging scripts, and automated tests.
 
+[0.4.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.4.0
 [0.3.2]: https://github.com/LittleWhole/pairview/releases/tag/v0.3.2
 [0.3.1]: https://github.com/LittleWhole/pairview/releases/tag/v0.3.1
 [0.3.0]: https://github.com/LittleWhole/pairview/releases/tag/v0.3.0
