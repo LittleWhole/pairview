@@ -1,6 +1,6 @@
 pkgbase = pairview-bin
 	pkgdesc = Local-first RAW, JPEG, and general image viewer
-	pkgver = 0.3.1
+	pkgver = 0.4.0
 	pkgrel = 1
 	url = https://github.com/LittleWhole/pairview
 	arch = x86_64
@@ -17,11 +17,11 @@ pkgbase = pairview-bin
 	provides = pairview
 	conflicts = pairview
 	options = !strip
-	source = LICENSE::https://raw.githubusercontent.com/LittleWhole/pairview/v0.3.1/LICENSE
+	source = LICENSE::https://raw.githubusercontent.com/LittleWhole/pairview/v0.4.0/LICENSE
 	sha256sums = 91ea1a7b6d6edc545c0debad3e93389e4e519fc9f3df552fc790fc2beab9d964
-	source_x86_64 = pairview-0.3.1-x86_64.deb::https://github.com/LittleWhole/pairview/releases/download/v0.3.1/Pairview-0.3.1-linux-amd64.deb
-	sha256sums_x86_64 = 18120524ec8b0edeba8a95579293ef12e1ca5d3841e8f23c43979ddeda61c337
-	source_aarch64 = pairview-0.3.1-aarch64.deb::https://github.com/LittleWhole/pairview/releases/download/v0.3.1/Pairview-0.3.1-linux-arm64.deb
-	sha256sums_aarch64 = ecce6651331eae145e20dedbc67962583cb678c3f1ea4996ae04624ab9c9ba54
+	source_x86_64 = pairview-0.4.0-x86_64.deb::https://github.com/LittleWhole/pairview/releases/download/v0.4.0/Pairview-0.4.0-linux-amd64.deb
+	sha256sums_x86_64 = e04f9ab015fb31b131a0e26feefa0f397513b08344321b884fc79c1dd931d016
+	source_aarch64 = pairview-0.4.0-aarch64.deb::https://github.com/LittleWhole/pairview/releases/download/v0.4.0/Pairview-0.4.0-linux-arm64.deb
+	sha256sums_aarch64 = e1de4ed9d7f01353df36d4fd67beecd6419046e29f0bd37410d7f1c29543d669
 
 pkgname = pairview-bin

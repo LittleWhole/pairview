@@ -71,8 +71,8 @@ modules:
         only-arches: [aarch64]
       - type: git
         url: https://github.com/LittleWhole/pairview.git
-        tag: v0.3.1
-        commit: 6e0d4382d8f6572d4521d02bbcd640d8cdfd6430
+        tag: v0.4.0
+        commit: a06c84f002afaf029d8e3bc597701ee4fa8aa2fb
       - generated-sources.json
       - type: file
         path: pairview.sh

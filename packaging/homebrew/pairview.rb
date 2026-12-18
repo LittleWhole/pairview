@@ -1,9 +1,9 @@
 cask "pairview" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.3.2"
-  sha256 arm:   "5af43e95ff949c0bd9a4b8e61ccbb948c0fdd408f8ab356c13e5597b0a495883",
-         intel: "bb9716df35883dfb1eb17668b4d0123595030a273acafab0696276af2db6c587"
+  version "0.4.0"
+  sha256 arm:   "a03b2fa9aa7bab44a7865ff2ad8799184a0ecda1bdd747e3c0fa2d2675d1aef8",
+         intel: "71789175c7e73a6b2e4003865afd12f0b72348bf21c89dd91d3194b5431e9041"
 
   url "https://github.com/LittleWhole/pairview/releases/download/v#{version}/Pairview-#{version}-mac-#{arch}.zip"
   name "Pairview"

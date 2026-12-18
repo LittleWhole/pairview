@@ -9,17 +9,17 @@
 
 buildNpmPackage rec {
   pname = "pairview";
-  version = "0.3.1";
+  version = "0.4.0";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "LittleWhole";
     repo = "pairview";
     rev = "v${version}";
-    hash = "sha256-yyW4QWpE/ns+3U0mV6RJb2ub3Drk0uAOvvOFqgNdxVA=";
+    hash = "sha256-biOyXOntavZuuSO50tGPZrcEJnxKzUwwpauTxL2PWvA=";
   };
 
-  npmDepsHash = "sha256-wjJKYGfgwCqyV8zm9jUiYw5dSNRIlNLQnkO7II/YR6I=";
+  npmDepsHash = "sha256-bodocMRg3nArn8wxAlPRG+/WpI4qi6+/MMGXA74df3g=";
   ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
   nativeBuildInputs = [ makeWrapper ];
 

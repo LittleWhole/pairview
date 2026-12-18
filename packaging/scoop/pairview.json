@@ -1,5 +1,5 @@
 {
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Local-first RAW, JPEG, and general image viewer",
   "homepage": "https://github.com/LittleWhole/pairview",
   "license": {
@@ -8,12 +8,12 @@
   },
   "architecture": {
     "64bit": {
-      "url": "https://github.com/LittleWhole/pairview/releases/download/v0.3.1/Pairview-0.3.1-win-x64.zip",
-      "hash": "3dfca1a27cbb8e608ba99fa4891c178089c2cba0ec3a5c77dd5ad577352e32d2"
+      "url": "https://github.com/LittleWhole/pairview/releases/download/v0.4.0/Pairview-0.4.0-win-x64.zip",
+      "hash": "fb977a806f75b40257f642c0f7d3bfd8cef03ebacbedc4f33566cf84012ec24b"
     },
     "arm64": {
-      "url": "https://github.com/LittleWhole/pairview/releases/download/v0.3.1/Pairview-0.3.1-win-arm64.zip",
-      "hash": "a4f3c301978addd9f1582ed807605d6a2cc9ff14545d01948c6d80956eccb71b"
+      "url": "https://github.com/LittleWhole/pairview/releases/download/v0.4.0/Pairview-0.4.0-win-arm64.zip",
+      "hash": "a83043be58f2d1621bdd6bc0cf1a03c19d273e2b1bb5188f870f6e3e50c6039f"
     }
   },
   "shortcuts": [
