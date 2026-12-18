@@ -15,7 +15,10 @@ const exifPackage = JSON.parse(await fs.readFile(path.join(root, 'node_modules/e
 const exifBinary = platform === 'win32' ? 'exiftool-vendored.exe' : 'exiftool-vendored.pl'
 const cache = path.join(tmpdir(), 'pairview-native-deps', `${platform}-${architecture}`)
 await fs.mkdir(cache, { recursive: true })
-execFileSync('npm', [
+// Windows can't spawn npm.cmd without a shell, so reuse the npm CLI that runs this script.
+const npm = process.env.npm_execpath ? [process.execPath, process.env.npm_execpath] : ['npm']
+execFileSync(npm[0], [
+  ...npm.slice(1),
   'install',
   '--prefix', cache,
   '--os', platform,
