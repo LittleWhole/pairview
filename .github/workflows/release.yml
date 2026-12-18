@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       # The publish job uploads assets; stop electron-builder from publishing on tags itself.
       - run: npm run dist:linux${{ matrix.arch == 'arm64' && ':arm64' || '' }} -- --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
           path: dist/Pairview-*
@@ -42,7 +42,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run dist:win${{ matrix.arch == 'arm64' && ':arm64' || '' }} -- --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-${{ matrix.arch }}
           path: dist/Pairview-*
@@ -96,7 +96,7 @@ jobs:
           app="$RUNNER_TEMP/homebrew/Pairview.app"
           xcrun stapler validate "$app"
           spctl --assess --type execute --verbose=4 "$app"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-${{ matrix.arch }}
           path: dist/Pairview-*
