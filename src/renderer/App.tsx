@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from 'react'
 import {
   Aperture, ArrowDownUp, Check, CheckCircle2, ChevronDown, Copy, Download, FileBox,
-  FileImage, Folder as FolderIcon, FolderOpen, Grid2X2, Images, Image as ImageIcon,
-  Info, LoaderCircle, Minus, Plus, RefreshCw, Search, X
+  FileImage, Folder as FolderIcon, FolderOpen, FolderX, Grid2X2, Images, Image as ImageIcon,
+  Info, LoaderCircle, Minus, Plus, RefreshCw, Search, Settings as SettingsIcon, X
 } from 'lucide-react'
 import { formatBytes, pathsForDrag, pathsForFormat, sortPhotos } from '../shared/photos'
-import type { DropResult, FolderResult, Photo, PhotoFormat, SortMode } from '../shared/types'
+import type { OpenedFolder, OpenResult, Photo, PhotoFormat, SortMode } from '../shared/types'
+import FolderAccess, { useFolderAccess } from './FolderAccess'
 import PhotoCard from './PhotoCard'
 import Preview from './Preview'
 import About from './About'
+import Settings, { loadSettings } from './Settings'
 
 type Filter = 'all' | 'pairs' | 'single'
 
@@ -17,8 +19,11 @@ function formatCount(count: number, singular: string, plural = `${singular}s`): 
 }
 
 export default function App() {
-  const [folder, setFolder] = useState<FolderResult | null>(null)
+  const [folder, setFolder] = useState<OpenedFolder | null>(null)
+  const [folderRevision, setFolderRevision] = useState(0)
   const [recentFolders, setRecentFolders] = useState<string[]>([])
+  const { unavailable, failure, setFailure } = useFolderAccess(recentFolders, folder?.path, folder?.identity)
+  const lostFolder = failure?.target === 'folder' && failure.path === folder?.path
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [activeId, setActiveId] = useState<string | null>(null)
   const [selectionAnchor, setSelectionAnchor] = useState<string | null>(null)
@@ -29,11 +34,12 @@ export default function App() {
   const [copyFormat, setCopyFormat] = useState<PhotoFormat>('jpeg')
   const [cardSize, setCardSize] = useState(225)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
   const [toast, setToast] = useState('')
   const [exportMenu, setExportMenu] = useState(false)
   const [dropActive, setDropActive] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [settings, setSettings] = useState(loadSettings)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const gridRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -45,67 +51,50 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToast(''), 3200)
   }, [])
 
-  const applyFolder = useCallback((result: FolderResult) => {
+  const applyFolder = useCallback((result: OpenedFolder | null) => {
+    setFailure(null)
     setFolder(result)
+    setFolderRevision(revision => revision + 1)
     setSelected(new Set())
     setSelectionAnchor(null)
     setActiveId(null)
     setPreviewIndex(null)
     setQuery('')
     setFilter('all')
-    setError('')
-  }, [])
+    setExportMenu(false)
+  }, [setFailure])
 
-  const applyOpenResult = useCallback((result: DropResult) => {
+  const applyOpenResult = useCallback((result: OpenResult | null) => {
+    if (!result) return
+    if ('reason' in result) {
+      setFailure(result)
+      return
+    }
     applyFolder(result.folder)
+    void window.pairview.getRecentFolders().then(setRecentFolders)
     if (result.photoId) {
       setActiveId(result.photoId)
       setPreviewIndex(sortPhotos(result.folder.photos, sort).findIndex(photo => photo.id === result.photoId))
     }
-  }, [applyFolder, sort])
+  }, [applyFolder, setFailure, sort])
 
-  const loadFolder = useCallback(async (path: string) => {
+  const open = async (request: Promise<OpenResult | null>, path = '') => {
     setLoading(true)
     try {
-      applyFolder(await window.pairview.loadFolder(path))
-      setRecentFolders(await window.pairview.getRecentFolders())
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not open this folder.')
+      applyOpenResult(await request)
+    } catch {
+      setFailure({ path, target: 'folder', reason: 'unavailable' })
     } finally {
       setLoading(false)
     }
-  }, [applyFolder])
+  }
 
-  const openFolder = useCallback(async () => {
-    setLoading(true)
-    try {
-      const result = await window.pairview.openFolder()
-      if (result) applyFolder(result)
-      setRecentFolders(await window.pairview.getRecentFolders())
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not open this folder.')
-    } finally {
-      setLoading(false)
-    }
-  }, [applyFolder])
-
-  const handleDrop = async (event: DragEvent) => {
+  const handleDrop = (event: DragEvent) => {
     event.preventDefault()
     dropDepth.current = 0
     setDropActive(false)
     const paths = Array.from(event.dataTransfer.files).map(file => window.pairview.getPathForFile(file)).filter(Boolean)
-    if (!paths.length) return
-    setLoading(true)
-    try {
-      const result = await window.pairview.openDroppedPaths(paths)
-      if (!result) return
-      applyOpenResult(result)
-      setRecentFolders(await window.pairview.getRecentFolders())
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not open the dropped files.')
-    } finally {
-      setLoading(false)
-    }
+    if (paths.length) void open(window.pairview.openDroppedPaths(paths), paths[0])
   }
 
   useEffect(() => {
@@ -116,22 +105,18 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    void window.pairview.getInitialOpen().then(result => {
-      if (result) applyOpenResult(result)
-    }).catch(reason => setError(reason instanceof Error ? reason.message : 'Could not open the requested photo.'))
-    return window.pairview.onOpenPaths(result => {
-      applyOpenResult(result)
-      void window.pairview.getRecentFolders().then(setRecentFolders)
-    })
+    void window.pairview.getInitialOpen().then(applyOpenResult)
+    return window.pairview.onOpenPaths(applyOpenResult)
   }, [applyOpenResult])
 
   useEffect(() => {
-    const folderPath = folder?.path
-    if (!folderPath) return
-    void window.pairview.getFolderMetadata(folderPath).then(metadata => {
+    if (!folder) return
+    let cancelled = false
+    void window.pairview.getFolderMetadata(folder.path).then(metadata => {
+      if (cancelled) return
       const byPath = new Map(metadata.map(item => [item.path, item]))
       setFolder(current => {
-        if (!current || current.path !== folderPath) return current
+        if (current !== folder) return current
         const photos = current.photos.map(photo => {
           const jpeg = photo.jpegPath ? byPath.get(photo.jpegPath) : undefined
           const raw = photo.rawPath ? byPath.get(photo.rawPath) : undefined
@@ -150,8 +135,13 @@ export default function App() {
           totalBytes: photos.reduce((total, photo) => total + (photo.jpegBytes ?? 0) + (photo.rawBytes ?? 0) + (photo.imageBytes ?? 0), 0)
         }
       })
-    }).catch(() => undefined)
-  }, [folder?.path])
+    }).catch(async () => {
+      if (cancelled) return
+      const issue = await window.pairview.checkFolder(folder.path, folder.identity)
+      if (issue && !cancelled) setFailure(issue)
+    })
+    return () => { cancelled = true }
+  }, [folderRevision, setFailure])
 
   const photos = useMemo(() => {
     if (!folder) return []
@@ -263,6 +253,7 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (settingsOpen || failure) return
       const target = event.target as HTMLElement
       const editing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'
 
@@ -317,7 +308,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [photos, activeId, activePhoto, selectedPhotos, previewIndex, copyFormat, copyPhotos, exportMenu, navigate])
+  }, [photos, activeId, activePhoto, selectedPhotos, previewIndex, copyFormat, copyPhotos, exportMenu, navigate, settingsOpen, failure])
 
   return (
     <div
@@ -338,7 +329,7 @@ export default function App() {
         dropDepth.current = Math.max(0, dropDepth.current - 1)
         if (dropDepth.current === 0) setDropActive(false)
       }}
-      onDrop={event => void handleDrop(event)}
+      onDrop={handleDrop}
     >
       <header className="topbar">
         <div className="brand">
@@ -354,8 +345,9 @@ export default function App() {
               {query ? <button onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button> : <kbd>/</kbd>}
             </div>
           )}
+          <button className="icon-button" title="Preview settings" onClick={() => setSettingsOpen(true)}><SettingsIcon size={17} /></button>
           <button className="icon-button about-button" title="About Pairview" onClick={() => setAboutOpen(true)}><Info size={17} /></button>
-          <button className="button primary open-folder" onClick={() => void openFolder()} disabled={loading}>
+          <button className="button primary open-folder" onClick={() => void open(window.pairview.openFolder())} disabled={loading}>
             {loading ? <LoaderCircle size={16} className="spin" /> : <FolderOpen size={16} />}
             {folder ? 'Change folder' : 'Open folder'}
           </button>
@@ -384,12 +376,17 @@ export default function App() {
                 void window.pairview.clearRecentFolders().then(() => setRecentFolders([]))
               }}><X size={13} /></button>}
             </div>
-            {recentFolders.length ? recentFolders.map(path => (
-              <button key={path} className={`recent-folder${folder?.path === path ? ' current' : ''}`} title={path} onClick={() => void loadFolder(path)}>
-                <FolderIcon size={15} />
-                <span>{path.split(/[\\/]/).filter(Boolean).pop()}</span>
-              </button>
-            )) : <p className="no-recents">Folders you open will appear here.</p>}
+            {recentFolders.length ? recentFolders.map(path => {
+              const offline = unavailable.includes(path) || failure?.path === path
+              return (
+                <button key={path} className={`recent-folder${folder?.path === path ? ' current' : ''}${offline ? ' unavailable' : ''}`}
+                  title={offline ? `Unavailable — ${path}` : path} disabled={loading} onClick={() => void open(window.pairview.loadFolder(path), path)}>
+                  {offline ? <FolderX size={15} /> : <FolderIcon size={15} />}
+                  <span>{path.split(/[\\/]/).filter(Boolean).pop()}</span>
+                  {offline && <small>Unavailable</small>}
+                </button>
+              )
+            }) : <p className="no-recents">Folders you open will appear here.</p>}
           </div>
 
         </aside>
@@ -404,11 +401,10 @@ export default function App() {
               </div>
               <h1>Open a photo folder</h1>
               <p>Matching RAW + JPEG files will appear together as one photo.</p>
-              <button className="button primary welcome-button" onClick={() => void openFolder()} disabled={loading}>
+              <button className="button primary welcome-button" onClick={() => void open(window.pairview.openFolder())} disabled={loading}>
                 {loading ? <LoaderCircle size={18} className="spin" /> : <FolderOpen size={18} />}
                 Choose folder
               </button>
-              {error && <div className="error-message">{error}</div>}
             </section>
           ) : (
             <>
@@ -418,7 +414,7 @@ export default function App() {
                   <h1>{folder.name}</h1>
                   <p>{formatCount(photos.length, 'photo')}{query || filter !== 'all' ? ` of ${folder.photos.length}` : ''}<span>·</span>{formatCount(pairCount, 'matched pair')}</p>
                 </div>
-                <button className="icon-button refresh-button" title="Refresh folder" onClick={() => void loadFolder(folder.path)} disabled={loading}><RefreshCw size={17} className={loading ? 'spin' : ''} /></button>
+                <button className="icon-button refresh-button" title="Refresh folder" onClick={() => void open(window.pairview.loadFolder(folder.path), folder.path)} disabled={loading}><RefreshCw size={17} className={loading ? 'spin' : ''} /></button>
               </section>
 
               <section className="content-toolbar">
@@ -488,6 +484,8 @@ export default function App() {
         <Preview
           photos={photos}
           index={previewIndex}
+          settings={settings}
+          onSettings={() => setSettingsOpen(true)}
           onChange={setPreviewIndex}
           onClose={() => setPreviewIndex(null)}
           onCopy={(targets, format) => void copyPhotos(targets, format)}
@@ -496,6 +494,10 @@ export default function App() {
       )}
 
       {aboutOpen && <About onClose={() => setAboutOpen(false)} />}
+      {settingsOpen && <Settings settings={settings} onClose={next => {
+        setSettings(next)
+        setSettingsOpen(false)
+      }} />}
 
       {dropActive && (
         <div className="drop-overlay">
@@ -504,7 +506,18 @@ export default function App() {
       )}
 
       {toast && <div className="toast"><CheckCircle2 size={17} /><span>{toast}</span></div>}
-      {error && folder && <div className="error-message floating-error"><span>{error}</span><button onClick={() => setError('')}><X size={14} /></button></div>}
+      {failure && <FolderAccess
+        failure={failure}
+        active={lostFolder}
+        loading={loading}
+        onDismiss={() => lostFolder ? applyFolder(null) : setFailure(null)}
+        onChoose={() => void open(window.pairview.openFolder())}
+        onRetry={() => {
+          if (failure.target === 'item') void open(window.pairview.openDroppedPaths([failure.path]), failure.path)
+          else if (failure.path) void open(window.pairview.loadFolder(failure.path), failure.path)
+          else void open(window.pairview.openFolder())
+        }}
+      />}
     </div>
   )
 }

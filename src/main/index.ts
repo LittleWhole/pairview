@@ -1,10 +1,10 @@
 import { app, BrowserWindow, ipcMain, Menu, protocol, shell } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { DropResult, FolderResult, PhotoFormat } from '../shared/types'
+import type { FolderResult, OpenResult, PhotoFormat } from '../shared/types'
 import { photoPathsFromArguments } from '../shared/file-args'
 import { copyFilesToClipboard } from './clipboard'
-import { chooseFolder, clearRecentFolders, exportFiles, getRecentFolders, loadFolder, loadFolderMetadata, openDroppedPaths } from './library'
+import { checkFolder, chooseFolder, clearRecentFolders, exportFiles, getRecentFolders, loadFolder, loadFolderMetadata, openDroppedPaths } from './library'
 import { closePreviewExtractor, registerPreviewProtocol } from './previews'
 import { getPhotoMetadata } from './metadata'
 import { checkForUpdates } from './updates'
@@ -12,7 +12,7 @@ import { checkForUpdates } from './updates'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 let mainWindow: BrowserWindow | null = null
 let currentFolder: FolderResult | null = null
-let initialOpen: DropResult | null = null
+let initialOpen: OpenResult | null = null
 const pendingExternalPaths = photoPathsFromArguments(process.argv)
 
 protocol.registerSchemesAsPrivileged([
@@ -43,6 +43,19 @@ function createWindow(): void {
     }
   })
 
+  const contents = mainWindow.webContents
+  let previewActive = false
+  contents.ipc.on('preview:active', (_event, active: boolean) => { previewActive = active })
+  contents.on('did-navigate', () => { previewActive = false })
+  // Intercept the application menu's zoom accelerators before Electron scales the window.
+  contents.on('before-input-event', (event, input) => {
+    if (!previewActive || input.type !== 'keyDown' || !(input.control || input.meta) || input.alt) return
+    const zoomIn = input.key === '+' || input.key === '=' || input.code === 'NumpadAdd'
+    if (!zoomIn && input.key !== '-' && input.key !== '_' && input.code !== 'NumpadSubtract') return
+    event.preventDefault()
+    contents.send('preview:zoom', zoomIn ? 'in' : 'out')
+  })
+
   if (process.env.ELECTRON_RENDERER_URL) {
     void mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL)
   } else {
@@ -66,7 +79,7 @@ function sendCommand(command: string, photoId?: string): void {
 async function openExternalPaths(paths: string[]): Promise<void> {
   const result = await openDroppedPaths(paths)
   if (!result) return
-  currentFolder = result.folder
+  if ('folder' in result) currentFolder = result.folder
   if (mainWindow && !mainWindow.webContents.isLoading()) {
     mainWindow.webContents.send('app:open-paths', result)
   } else {
@@ -82,18 +95,19 @@ app.on('open-file', (event, filePath) => {
 function registerIpc(): void {
   ipcMain.handle('folder:open', async () => {
     const result = await chooseFolder()
-    if (result) currentFolder = result
+    if (result && 'folder' in result) currentFolder = result.folder
     return result
   })
   ipcMain.handle('folder:load', async (_event, folderPath: string) => {
     const result = await loadFolder(folderPath)
-    currentFolder = result
+    if ('folder' in result) currentFolder = result.folder
     return result
   })
+  ipcMain.handle('folder:check', (_event, folderPath: string, identity?: string) => checkFolder(folderPath, identity))
   ipcMain.handle('folder:metadata', (_event, folderPath: string) => loadFolderMetadata(folderPath))
   ipcMain.handle('drop:open', async (_event, paths: string[]) => {
     const result = await openDroppedPaths(validPaths(paths))
-    if (result) currentFolder = result.folder
+    if (result && 'folder' in result) currentFolder = result.folder
     return result
   })
   ipcMain.handle('photo:metadata', (_event, filePath: string) => {
@@ -139,15 +153,18 @@ function registerIpc(): void {
     }
   })
 
-  ipcMain.on('photo:menu', (_event, photoId: string) => {
+  ipcMain.on('photo:menu', (_event, photoId: string, context?: 'preview') => {
     const photo = currentFolder?.photos.find(item => item.id === photoId)
     if (!photo || !mainWindow) return
-    const template: Electron.MenuItemConstructorOptions[] = [
-      { label: 'Open preview', accelerator: 'Space', click: () => sendCommand('open-preview', photoId) },
-      { type: 'separator' },
+    const copyItems: Electron.MenuItemConstructorOptions[] = [
       { label: 'Copy JPEG', enabled: Boolean(photo.jpegPath), accelerator: 'CmdOrCtrl+C', click: () => sendCommand('copy-jpeg', photoId) },
       { label: 'Copy RAW', enabled: Boolean(photo.rawPath), accelerator: 'CmdOrCtrl+Shift+C', click: () => sendCommand('copy-raw', photoId) },
-      { label: 'Copy Image', enabled: Boolean(photo.imagePath), click: () => sendCommand('copy-original', photoId) },
+      { label: 'Copy Image', enabled: Boolean(photo.imagePath), click: () => sendCommand('copy-original', photoId) }
+    ]
+    const template: Electron.MenuItemConstructorOptions[] = context === 'preview' ? copyItems.filter(item => item.enabled) : [
+      { label: 'Open preview', accelerator: 'Space', click: () => sendCommand('open-preview', photoId) },
+      { type: 'separator' },
+      ...copyItems,
       { type: 'separator' },
       { label: 'Export JPEG…', enabled: Boolean(photo.jpegPath), click: () => sendCommand('export-jpeg', photoId) },
       { label: 'Export RAW…', enabled: Boolean(photo.rawPath), click: () => sendCommand('export-raw', photoId) },

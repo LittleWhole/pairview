@@ -28,10 +28,15 @@ export interface FolderResult {
   totalBytes: number
 }
 
-export interface DropResult {
-  folder: FolderResult
-  photoId?: string
+export type OpenedFolder = FolderResult & { identity: string }
+
+export interface OpenFailure {
+  path: string
+  reason: 'missing' | 'permission' | 'changed' | 'unavailable' | 'unsupported'
+  target: 'folder' | 'item'
 }
+
+export type OpenResult = { folder: OpenedFolder; photoId?: string } | OpenFailure
 
 export interface FileMetadata {
   path: string
@@ -70,9 +75,10 @@ export interface PhotoPreview {
 }
 
 export interface PairviewApi {
-  openFolder: () => Promise<FolderResult | null>
-  loadFolder: (path: string) => Promise<FolderResult>
-  openDroppedPaths: (paths: string[]) => Promise<DropResult | null>
+  openFolder: () => Promise<OpenResult | null>
+  loadFolder: (path: string) => Promise<OpenResult>
+  checkFolder: (path: string, identity?: string) => Promise<OpenFailure | null>
+  openDroppedPaths: (paths: string[]) => Promise<OpenResult | null>
   getPathForFile: (file: File) => string
   getFolderMetadata: (path: string) => Promise<FileMetadata[]>
   getPhotoMetadata: (path: string) => Promise<PhotoMetadata>
@@ -80,14 +86,15 @@ export interface PairviewApi {
   getVersion: () => Promise<string>
   checkForUpdates: () => Promise<UpdateInfo>
   openExternal: (url: string) => Promise<void>
-  getInitialOpen: () => Promise<DropResult | null>
-  onOpenPaths: (callback: (result: DropResult) => void) => () => void
+  getInitialOpen: () => Promise<OpenResult | null>
+  onOpenPaths: (callback: (result: OpenResult) => void) => () => void
   clearRecentFolders: () => Promise<void>
   copyFiles: (paths: string[]) => Promise<number>
   exportFiles: (paths: string[]) => Promise<number>
   revealFile: (path: string) => Promise<void>
   startDrag: (paths: string[], format: PhotoFormat) => void
-  showPhotoMenu: (photoId: string) => void
+  showPhotoMenu: (photoId: string, context?: 'preview') => void
+  onPreviewZoom: (callback: (direction: 'in' | 'out') => void) => () => void
   onMenuCommand: (callback: (command: string, photoId?: string) => void) => () => void
   platform: string
 }

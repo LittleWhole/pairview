@@ -1,9 +1,10 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
-import type { DropResult, FolderResult, PairviewApi, PhotoFormat } from '../shared/types'
+import type { OpenResult, PairviewApi, PhotoFormat } from '../shared/types'
 
 const api: PairviewApi = {
   openFolder: () => ipcRenderer.invoke('folder:open'),
-  loadFolder: (path: string) => ipcRenderer.invoke('folder:load', path) as Promise<FolderResult>,
+  loadFolder: path => ipcRenderer.invoke('folder:load', path),
+  checkFolder: (path, identity) => ipcRenderer.invoke('folder:check', path, identity),
   openDroppedPaths: (paths: string[]) => ipcRenderer.invoke('drop:open', paths),
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
   getFolderMetadata: (path: string) => ipcRenderer.invoke('folder:metadata', path),
@@ -14,7 +15,7 @@ const api: PairviewApi = {
   openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
   getInitialOpen: () => ipcRenderer.invoke('app:initial-open'),
   onOpenPaths: callback => {
-    const listener = (_event: Electron.IpcRendererEvent, result: DropResult) => callback(result)
+    const listener = (_event: Electron.IpcRendererEvent, result: OpenResult) => callback(result)
     ipcRenderer.on('app:open-paths', listener)
     return () => ipcRenderer.removeListener('app:open-paths', listener)
   },
@@ -23,7 +24,16 @@ const api: PairviewApi = {
   exportFiles: (paths: string[]) => ipcRenderer.invoke('files:export', paths),
   revealFile: (path: string) => ipcRenderer.invoke('files:reveal', path),
   startDrag: (paths: string[], format: PhotoFormat) => ipcRenderer.send('files:drag', paths, format),
-  showPhotoMenu: (photoId: string) => ipcRenderer.send('photo:menu', photoId),
+  showPhotoMenu: (photoId, context) => ipcRenderer.send('photo:menu', photoId, context),
+  onPreviewZoom: callback => {
+    const listener = (_event: Electron.IpcRendererEvent, direction: 'in' | 'out') => callback(direction)
+    ipcRenderer.on('preview:zoom', listener)
+    ipcRenderer.send('preview:active', true)
+    return () => {
+      ipcRenderer.removeListener('preview:zoom', listener)
+      ipcRenderer.send('preview:active', false)
+    }
+  },
   onMenuCommand: callback => {
     const listener = (_event: Electron.IpcRendererEvent, command: string, photoId?: string) => callback(command, photoId)
     ipcRenderer.on('menu:command', listener)

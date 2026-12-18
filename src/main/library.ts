@@ -2,7 +2,7 @@ import { app, dialog } from 'electron'
 import { constants, promises as fs } from 'node:fs'
 import path from 'node:path'
 import { extensionOf, IMAGE_EXTENSIONS, JPEG_EXTENSIONS, pairFiles, RAW_EXTENSIONS, type SourceFile } from '../shared/photos'
-import type { DropResult, FileMetadata, FolderResult } from '../shared/types'
+import type { FileMetadata, OpenFailure, OpenResult } from '../shared/types'
 
 const recentPath = () => path.join(app.getPath('userData'), 'recent-folders.json')
 
@@ -25,8 +25,41 @@ export async function clearRecentFolders(): Promise<void> {
   await fs.rm(recentPath(), { force: true })
 }
 
-export async function loadFolder(folderPath: string): Promise<FolderResult> {
-  const entries = await fs.readdir(folderPath, { withFileTypes: true })
+function accessFailure(path: string, error: unknown, target: OpenFailure['target']): OpenFailure {
+  const code = (error as NodeJS.ErrnoException).code
+  const reason = code === 'EACCES' || code === 'EPERM' ? 'permission'
+    : code === 'ENOENT' || code === 'ENOTDIR' ? 'missing' : 'unavailable'
+  return { path, reason, target }
+}
+
+async function folderIdentity(folderPath: string): Promise<string | OpenFailure> {
+  try {
+    const stat = await fs.stat(folderPath, { bigint: true })
+    if (!stat.isDirectory()) return { path: folderPath, reason: 'missing', target: 'folder' }
+    await fs.access(folderPath, constants.R_OK | constants.X_OK)
+    // An unmounted volume can leave a readable but different directory at the same path.
+    return `${stat.dev}:${stat.ino}`
+  } catch (error) {
+    return accessFailure(folderPath, error, 'folder')
+  }
+}
+
+export async function checkFolder(folderPath: string, expected?: string): Promise<OpenFailure | null> {
+  const identity = await folderIdentity(folderPath)
+  if (typeof identity !== 'string') return identity
+  if (expected && expected !== identity) return { path: folderPath, reason: 'changed', target: 'folder' }
+  return null
+}
+
+export async function loadFolder(folderPath: string): Promise<OpenResult> {
+  const identity = await folderIdentity(folderPath)
+  if (typeof identity !== 'string') return identity
+  let entries
+  try {
+    entries = await fs.readdir(folderPath, { withFileTypes: true })
+  } catch (error) {
+    return accessFailure(folderPath, error, 'folder')
+  }
   const supported = entries.filter(entry => {
     if (entry.name.startsWith('.') || (!entry.isFile() && !entry.isSymbolicLink())) return false
     const extension = extensionOf(entry.name)
@@ -40,9 +73,9 @@ export async function loadFolder(folderPath: string): Promise<FolderResult> {
     size: 0
   }))
 
-  const result = pairFiles(files, folderPath, path.basename(folderPath))
+  const folder = pairFiles(files, folderPath, path.basename(folderPath))
   await rememberFolder(folderPath)
-  return result
+  return { folder: { ...folder, identity } }
 }
 
 export async function loadFolderMetadata(folderPath: string): Promise<FileMetadata[]> {
@@ -72,20 +105,24 @@ export async function loadFolderMetadata(folderPath: string): Promise<FileMetada
   return metadata.filter((item): item is FileMetadata => Boolean(item))
 }
 
-export async function openDroppedPaths(paths: string[]): Promise<DropResult | null> {
+export async function openDroppedPaths(paths: string[]): Promise<OpenResult | null> {
   if (!paths.length) return null
   const source = paths[0]
-  const stat = await fs.stat(source)
-  const directory = stat.isDirectory()
-  const folderPath = directory ? source : path.dirname(source)
-  const folder = await loadFolder(folderPath)
-  if (directory) return { folder }
-  const photo = folder.photos.find(item => item.jpegPath === source || item.rawPath === source || item.imagePath === source)
-  if (!photo) throw new Error('The dropped file is not a supported image.')
-  return { folder, photoId: photo.id }
+  let stat
+  try {
+    stat = await fs.stat(source)
+  } catch (error) {
+    return accessFailure(source, error, 'item')
+  }
+  if (stat.isDirectory()) return loadFolder(source)
+  const result = await loadFolder(path.dirname(source))
+  if ('reason' in result) return result
+  const photo = result.folder.photos.find(item => item.jpegPath === source || item.rawPath === source || item.imagePath === source)
+  if (!photo) return { path: source, reason: 'unsupported', target: 'item' }
+  return { folder: result.folder, photoId: photo.id }
 }
 
-export async function chooseFolder(): Promise<FolderResult | null> {
+export async function chooseFolder(): Promise<OpenResult | null> {
   const result = await dialog.showOpenDialog({
     title: 'Open a photo folder',
     buttonLabel: 'Open folder',

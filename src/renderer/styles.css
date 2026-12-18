@@ -1,5 +1,12 @@
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+}
+
 :root {
-  font-family: Inter, "SF Pro Text", "Segoe UI", sans-serif;
+  font-family: Inter, sans-serif;
+  font-optical-sizing: none;
   color: #ececef;
   background: #202024;
   font-synthesis: none;
@@ -362,6 +369,15 @@ button:not(:disabled) {
 .recent-folder.current {
   color: #d9d9de;
   background: #28282d;
+}
+
+.recent-folder.unavailable {
+  color: #85858e;
+}
+
+.recent-folder small {
+  margin-left: auto;
+  font-size: 9px;
 }
 
 .no-recents {
@@ -883,36 +899,6 @@ button:not(:disabled) {
   color: #88888e;
 }
 
-.error-message {
-  margin-top: 20px;
-  padding: 10px 14px;
-  color: #efaca4;
-  border: 1px solid #5c302c;
-  border-radius: 7px;
-  background: #2d1c1a;
-  font-size: 11px;
-}
-
-.floating-error {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 150;
-  display: flex;
-  align-items: center;
-  margin: 0;
-  gap: 12px;
-}
-
-.floating-error button {
-  display: grid;
-  padding: 0;
-  place-items: center;
-  color: inherit;
-  border: 0;
-  background: transparent;
-}
-
 .selection-bar {
   position: fixed;
   z-index: 40;
@@ -1062,6 +1048,128 @@ button:not(:disabled) {
 
 .clear-selection {
   margin-left: 2px;
+}
+
+.folder-dialog,
+.settings-dialog {
+  width: 390px;
+  padding: 22px 24px;
+  color: var(--text);
+  background: #242429;
+  border: 1px solid #48484f;
+  border-radius: 14px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+  accent-color: var(--accent);
+}
+
+.folder-dialog {
+  width: 432px;
+}
+
+.folder-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.folder-location {
+  margin: 18px 0 10px;
+  max-height: 25vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: 12px;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.folder-dialog footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.folder-dialog footer button:first-child {
+  margin-right: auto;
+}
+
+.folder-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: grayscale(1);
+}
+
+.settings-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(6px);
+}
+
+.settings-dialog header,
+.settings-dialog label,
+.settings-dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-dialog header {
+  margin: -6px -8px 20px 0;
+}
+
+.folder-dialog h2,
+.settings-dialog h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.settings-dialog label {
+  font-size: 13px;
+  font-weight: 540;
+  cursor: pointer;
+}
+
+.settings-dialog output {
+  padding: 4px 9px;
+  background: #38383f;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-dialog input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 12px 0 24px;
+  cursor: pointer;
+}
+
+.settings-dialog input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.folder-dialog p,
+.settings-dialog p {
+  min-height: 3em;
+  margin: 6px 24px 16px 0;
+  color: #b4b4bc;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.folder-dialog footer,
+.settings-dialog footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-strong);
+}
+
+.settings-dialog .primary {
+  min-width: 76px;
 }
 
 .about-overlay {

@@ -166,11 +166,17 @@ On Windows, use **Open with → Choose another app → Pairview**. On macOS, use
 | Space or Enter | Open the active photo when no selection is active |
 | Arrow keys | Navigate the grid or carousel |
 | `/` | Focus filename search |
-| Click a preview image | Zoom into that point, up to 1000%; click again to fit |
+| Click a preview image | Zoom at the clicked point; click again to fit by default |
+| Ctrl/Cmd + `+` or `-` in preview | Zoom the photo in or out without resizing the interface |
+| Right-click a preview or filmstrip thumbnail | Copy its JPEG, RAW, or standalone image file |
 | Wheel over the filmstrip | Scroll carousel thumbnails horizontally |
 | Drag a zoomed image | Pan without leaving zoom |
 | Vertical or horizontal wheel | Pan a zoomed image |
 | Shift+vertical wheel | Pan horizontally |
+
+Open **Preview settings** from the gear in the library or preview. Set the click multiplier (default 2.5×) and enable **Keep zooming on each click** to zoom repeatedly up to 1000%. The next click returns to fit. Your choices are saved on this device.
+
+Unavailable folders stay dimmed in **Recents**. If a drive disconnects while you're browsing, reconnect it and choose **Try again**, or choose a different folder. Closing the folder leaves it in Recents.
 
 To drag files into another application, choose JPEG or RAW in the toolbar and drag a photo. With a selection active, the JPEG and RAW buttons in the selection bar provide explicit format-specific dragging and copying.
 
@@ -280,6 +286,6 @@ Pairview only accesses folders chosen by the user and files explicitly dragged o
 
 ## License
 
-Pairview is available under the [MIT License](LICENSE). Bundled dependencies retain their own licenses.
+Pairview is available under the [MIT License](LICENSE). The bundled [Inter](https://rsms.me/inter/) typeface is licensed under the [SIL Open Font License 1.1](src/renderer/public/fonts/LICENSE.txt). Other bundled dependencies retain their own licenses.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines and [SECURITY.md](SECURITY.md) for private vulnerability reporting.
